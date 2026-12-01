@@ -9,18 +9,46 @@
 (function (window) {
   "use strict";
 
+  var BASE_PATH = (function () {
+    try {
+      var script = document.currentScript;
+      if (script && script.src) {
+        return new URL("../../", script.src).pathname.replace(/\/+$/, "");
+      }
+    } catch (error) {
+      /* fall back to URL path */
+    }
+    return window.location.pathname
+      .replace(/\/(?:admin|inventory|cashier|login)(?:\/.*)?$/, "")
+      .replace(/\/index\.php$/, "")
+      .replace(/\/+$/, "");
+  })();
+
+  function appUrl(path) {
+    var clean = String(path || "").replace(/^\/+/, "");
+    return (BASE_PATH || "") + "/" + clean;
+  }
+
+  function stripBasePath(pathname) {
+    var path = String(pathname || "");
+    if (BASE_PATH && path.indexOf(BASE_PATH + "/") === 0) {
+      return path.slice(BASE_PATH.length + 1);
+    }
+    return path.replace(/^\/+/, "");
+  }
+
   var STORAGE_KEY = "guinhawa_admin_db_v1"; // removed once; legacy demo data
   var SESSION_KEY = "guinhawa_session"; // legacy demo session key
   var TOKEN_KEY = "guinhawa_csrf";
   var SCHEMA_VERSION = 3;
-  var API_BASE = "/guinhawa_system/api";
-  var LOGIN_URL = "/guinhawa_system/login/index.php";
-  var CHANGE_PASSWORD_URL = "/guinhawa_system/login/change-password.php";
+  var API_BASE = appUrl("api");
+  var LOGIN_URL = appUrl("login/index.php");
+  var CHANGE_PASSWORD_URL = appUrl("login/change-password.php");
 
   var ROLE_HOME = {
-    Admin: "/guinhawa_system/admin/index.php",
-    "Inventory Staff": "/guinhawa_system/inventory/index.php",
-    Cashier: "/guinhawa_system/cashier/index.php",
+    Admin: appUrl("admin/index.php"),
+    "Inventory Staff": appUrl("inventory/index.php"),
+    Cashier: appUrl("cashier/index.php"),
   };
 
   // Every employee follows the same fixed working schedule.
@@ -230,7 +258,7 @@
   function sessionExpired() {
     clearToken();
     if (isLoginPage()) return;
-    var page = window.location.pathname.replace(/^\/guinhawa_system\//, "") + window.location.search;
+    var page = stripBasePath(window.location.pathname) + window.location.search;
     window.location.replace(
       LOGIN_URL + "?expired=1&redirect=" + encodeURIComponent(page)
     );
@@ -586,19 +614,15 @@
   }
 
   function reload() {
-    var result = api("GET", "/state");
+    var path = currentUser && currentUser.role === "Admin" ? "/state?employees=1" : "/state";
+    var result = api("GET", path);
     if (!result.ok) {
       handleUnauthorized(result);
       return false;
     }
 
-    // Re-fetch the staff directory so create, delete, restore and status
-    // changes are reflected immediately instead of reusing a stale cache.
-    if (currentUser && currentUser.role === "Admin") {
-      var directory = api("GET", "/admin/employees");
-      if (directory.ok && directory.data && Array.isArray(directory.data.employees)) {
-        adminAccounts = directory.data.employees;
-      }
+    if (Array.isArray(result.data && result.data.employees)) {
+      adminAccounts = result.data.employees;
     }
 
     applyState(result.data.state, adminAccounts);
@@ -627,37 +651,24 @@
       return;
     }
 
-    var me = api("GET", "/auth/me");
-    if (!me.ok) {
-      handleUnauthorized(me);
+    var bundle = api("GET", "/state?boot=1");
+    if (!bundle.ok) {
+      handleUnauthorized(bundle);
       return;
     }
 
-    setToken(me.data.csrfToken, false);
-    currentUser = mapUser(me.data.user);
+    setToken(bundle.data.csrfToken, false);
+    currentUser = mapUser(bundle.data.user);
 
     if (currentUser && currentUser.mustChangePassword) {
       window.location.replace(CHANGE_PASSWORD_URL + "?required=1");
       return;
     }
 
-    syncAppearance();
+    applyRemoteAppearance(bundle.data.appearance);
 
-    var employees = null;
-    if (currentUser && currentUser.role === "Admin") {
-      var directory = api("GET", "/admin/employees");
-      if (directory.ok && directory.data && Array.isArray(directory.data.employees)) {
-        employees = directory.data.employees;
-      }
-    }
-
-    var state = api("GET", "/state");
-    if (!state.ok) {
-      handleUnauthorized(state);
-      return;
-    }
-
-    applyState(state.data.state, employees);
+    var employees = Array.isArray(bundle.data.employees) ? bundle.data.employees : null;
+    applyState(bundle.data.state, employees);
     bindSignOut();
   }
 
@@ -756,7 +767,7 @@
   }
 
   function roleHome(role) {
-    return ROLE_HOME[role] || "/guinhawa_system/index.php";
+    return ROLE_HOME[role] || appUrl("index.php");
   }
 
   function login(identifier, password, remember) {
@@ -785,7 +796,7 @@
           return {
             ok: true,
             user: currentUser,
-            home: "/guinhawa_system/login/change-password.php?required=1",
+            home: appUrl("login/change-password.php?required=1"),
             mustChangePassword: true,
           };
         }
@@ -846,22 +857,25 @@
    * localStorage still wins for instant painting, but the account row is the
    * source of truth across devices and roles.
    */
-  function syncAppearance() {
+  function applyRemoteAppearance(appearance) {
     var theme = window.GuinhawaTheme;
-    if (!theme) return;
-
-    var remote = api("GET", "/appearance");
-    if (!remote.ok) return;
-
-    var appearance = remote.data && remote.data.appearance;
     var prefs = appearance && appearance.preferences;
-    if (!prefs) return;
+    if (!theme || !prefs) return;
 
     var normalized = theme.normalize(prefs);
     var local = theme.read();
     if (JSON.stringify(local) !== JSON.stringify(normalized)) {
       theme.save(normalized);
     }
+  }
+
+  function syncAppearance() {
+    if (!window.GuinhawaTheme) return;
+
+    var remote = api("GET", "/appearance");
+    if (!remote.ok) return;
+
+    applyRemoteAppearance(remote.data && remote.data.appearance);
   }
 
   /* --------------------- Staff password recovery ------------------------- */
@@ -966,7 +980,7 @@
     var value = product && product.image ? String(product.image) : "";
     if (/^https?:\/\//i.test(value) || value.charAt(0) === "/") return value;
     var file = value && DEMO_IMAGES.indexOf(value) !== -1 ? value : "generic.svg";
-    return "/guinhawa_system/shared/assets/products/" + file;
+    return appUrl("shared/assets/products/" + file);
   }
 
   function imageReference(value) {
@@ -974,7 +988,7 @@
     if (!text) return "";
     if (/^https?:\/\//i.test(text) || text.charAt(0) === "/") return text;
     if (DEMO_IMAGES.indexOf(text) !== -1) {
-      return "/guinhawa_system/shared/assets/products/" + text;
+      return appUrl("shared/assets/products/" + text);
     }
     return "";
   }
@@ -1890,5 +1904,8 @@
     clockIn: clockIn,
     clockOut: clockOut,
     saveAttendance: saveAttendance,
+    basePath: BASE_PATH,
+    url: appUrl,
+    stripBasePath: stripBasePath,
   };
 })(window);

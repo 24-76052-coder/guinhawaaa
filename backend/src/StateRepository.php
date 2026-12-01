@@ -19,9 +19,10 @@ final class StateRepository
         $sales = self::sales();
         $orders = self::orders();
         $heldOrders = self::heldOrders();
-        $stockMoves = self::stockMoves();
-        $deliveries = self::supplierDeliveries();
-        $issues = self::inventoryIssues();
+        $ledger = self::inventoryLedger();
+        $stockMoves = $ledger['stockMoves'];
+        $deliveries = $ledger['deliveries'];
+        $issues = $ledger['issues'];
         $attendance = self::attendance($user);
 
         $auditLogs = [];
@@ -293,87 +294,92 @@ final class StateRepository
         }, $rows);
     }
 
-    private static function stockMoves(): array
+    /** Read inventory_transactions once and derive movements, deliveries, and issues. */
+    private static function inventoryLedger(): array
     {
         $rows = Database::fetchAll(
-            'SELECT id, movement_date, created_at, product_name, product_id, variant_key, unit,
-                    CASE transaction_type
-                        WHEN "stock_in" THEN "Stock In"
-                        WHEN "sale" THEN "Stock Out"
-                        WHEN "damaged" THEN "Damaged"
-                        WHEN "expired" THEN "Expired"
-                        ELSE "Stock Out"
-                    END AS action,
-                    quantity, previous_stock, new_stock AS next_stock, user_label, reference, remarks
-             FROM ' . Schema::t('inventory_transactions') . '
-             ORDER BY id DESC',
-        );
-        return array_map(static fn (array $row) => [
-            'id' => (int) $row['id'],
-            'date' => self::dateLabel($row['movement_date']),
-            'time' => date('h:i A', strtotime((string) $row['created_at'])),
-            'product' => $row['product_name'],
-            'product_id' => $row['product_id'] !== null ? (int) $row['product_id'] : null,
-            'variant' => $row['variant_key'],
-            'unit' => $row['unit'],
-            'action' => $row['action'],
-            'quantity' => (float) $row['quantity'],
-            'previous' => (float) $row['previous_stock'],
-            'next' => (float) $row['next_stock'],
-            'user' => $row['user_label'],
-            'reference' => $row['reference'],
-            'remarks' => $row['remarks'],
-        ], $rows);
-    }
-
-    private static function supplierDeliveries(): array
-    {
-        $rows = Database::fetchAll(
-            'SELECT t.*, sup.code AS supplier_code, t.movement_date AS received_date
+            'SELECT t.id, t.movement_date, t.created_at, t.product_name, t.product_id,
+                    t.variant_key, t.unit, t.transaction_type, t.quantity,
+                    t.previous_stock, t.new_stock, t.user_label, t.reference, t.remarks,
+                    t.is_delivery, t.supplier_name, sup.code AS supplier_code
              FROM ' . Schema::t('inventory_transactions') . ' t
              LEFT JOIN ' . Schema::t('suppliers') . ' sup ON sup.id = t.supplier_id
-             WHERE t.is_delivery = 1
              ORDER BY t.id DESC',
         );
-        return array_map(static fn (array $row) => [
-            'id' => (int) $row['id'],
-            'supplier_id' => $row['supplier_code'] ?? '',
-            'supplier' => $row['supplier_name'],
-            'product_id' => $row['product_id'] !== null ? (int) $row['product_id'] : null,
-            'product' => $row['product_name'],
-            'variant' => $row['variant_key'],
-            'quantity' => (float) $row['quantity'],
-            'unit' => $row['unit'],
-            'date' => self::dateLabel($row['received_date']),
-            'reference' => $row['reference'],
-            'user' => $row['user_label'],
-            'remarks' => $row['remarks'],
-        ], $rows);
-    }
 
-    private static function inventoryIssues(): array
-    {
-        $rows = Database::fetchAll(
-            'SELECT id, movement_date, product_id, product_name, variant_key, unit,
-                    quantity, user_label, reference, remarks,
-                    CASE transaction_type WHEN "damaged" THEN "Damaged" ELSE "Expired" END AS action
-             FROM ' . Schema::t('inventory_transactions') . '
-             WHERE transaction_type IN ("damaged", "expired")
-             ORDER BY id DESC',
-        );
-        return array_map(static fn (array $row) => [
-            'id' => 'ISS-' . $row['id'],
-            'product_id' => $row['product_id'] !== null ? (int) $row['product_id'] : null,
-            'product' => $row['product_name'],
-            'variant' => $row['variant_key'],
-            'unit' => $row['unit'],
-            'quantity' => (float) $row['quantity'],
-            'reason' => $row['action'],
-            'date' => self::dateLabel($row['movement_date']),
-            'staff_id' => $row['user_label'],
-            'reference' => $row['reference'],
-            'remarks' => $row['remarks'],
-        ], $rows);
+        $stockMoves = [];
+        $deliveries = [];
+        $issues = [];
+
+        foreach ($rows as $row) {
+            $type = (string) $row['transaction_type'];
+            $action = match ($type) {
+                'stock_in' => 'Stock In',
+                'sale' => 'Stock Out',
+                'damaged' => 'Damaged',
+                'expired' => 'Expired',
+                default => 'Stock Out',
+            };
+            $date = self::dateLabel($row['movement_date']);
+            $productId = $row['product_id'] !== null ? (int) $row['product_id'] : null;
+            $qty = (float) $row['quantity'];
+
+            $stockMoves[] = [
+                'id' => (int) $row['id'],
+                'date' => $date,
+                'time' => date('h:i A', strtotime((string) $row['created_at'])),
+                'product' => $row['product_name'],
+                'product_id' => $productId,
+                'variant' => $row['variant_key'],
+                'unit' => $row['unit'],
+                'action' => $action,
+                'quantity' => $qty,
+                'previous' => (float) $row['previous_stock'],
+                'next' => (float) $row['new_stock'],
+                'user' => $row['user_label'],
+                'reference' => $row['reference'],
+                'remarks' => $row['remarks'],
+            ];
+
+            if (!empty($row['is_delivery'])) {
+                $deliveries[] = [
+                    'id' => (int) $row['id'],
+                    'supplier_id' => $row['supplier_code'] ?? '',
+                    'supplier' => $row['supplier_name'],
+                    'product_id' => $productId,
+                    'product' => $row['product_name'],
+                    'variant' => $row['variant_key'],
+                    'quantity' => $qty,
+                    'unit' => $row['unit'],
+                    'date' => $date,
+                    'reference' => $row['reference'],
+                    'user' => $row['user_label'],
+                    'remarks' => $row['remarks'],
+                ];
+            }
+
+            if ($type === 'damaged' || $type === 'expired') {
+                $issues[] = [
+                    'id' => 'ISS-' . $row['id'],
+                    'product_id' => $productId,
+                    'product' => $row['product_name'],
+                    'variant' => $row['variant_key'],
+                    'unit' => $row['unit'],
+                    'quantity' => $qty,
+                    'reason' => $action,
+                    'date' => $date,
+                    'staff_id' => $row['user_label'],
+                    'reference' => $row['reference'],
+                    'remarks' => $row['remarks'],
+                ];
+            }
+        }
+
+        return [
+            'stockMoves' => $stockMoves,
+            'deliveries' => $deliveries,
+            'issues' => $issues,
+        ];
     }
 
     private static function attendance(array $user): array
@@ -436,7 +442,7 @@ final class StateRepository
                 'email_notifications' => true,
                 'inventory_alerts' => true,
                 'order_notifications' => true,
-                'gcash_qr' => '/qqr.jpg',
+                'gcash_qr' => '',
             ];
         }
 

@@ -8,7 +8,7 @@ header_remove('Content-Security-Policy');
 
 $user = \Guinhawa\Auth::user();
 if (!$user) {
-    \Guinhawa\Web::go('/guinhawa_system/login/index.php?expired=1');
+    \Guinhawa\Web::go(\Guinhawa\Web::url('login/index.php?expired=1'));
 }
 
 $required = (string) ($_GET['required'] ?? '') === '1' || !empty($user['mustChangePassword']);
@@ -21,7 +21,7 @@ $csrf = \Guinhawa\Auth::csrfToken();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#052e21">
   <title>Change password &middot; Guinhawa Poultry Supply</title>
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
   <style>
@@ -63,7 +63,7 @@ $csrf = \Guinhawa\Auth::csrfToken();
     <section class="login-card change-card" aria-labelledby="change-title">
       <header class="brand">
         <div class="brand__mark">
-          <img class="brand__logo" src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="Guinhawa Poultry Supply logo" width="512" height="512">
+          <img class="brand__logo" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>" alt="Guinhawa Poultry Supply logo" width="512" height="512">
         </div>
         <p class="brand__name">Guinhawa Poultry Supply</p>
       </header>
@@ -182,7 +182,7 @@ $csrf = \Guinhawa\Auth::csrfToken();
 
       <div class="change-links">
         <a href="index.php?signout=1" id="logoutLink">Sign out</a>
-        <a href="/guinhawa_system/index.php">Back to dashboard</a>
+        <a href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('index.php')) ?>">Back to dashboard</a>
       </div>
 
       <p class="login-card__note">

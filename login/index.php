@@ -7,7 +7,7 @@ require __DIR__ . '/../backend/bootstrap.php';
 header_remove('Content-Security-Policy');
 
 if (\Guinhawa\Auth::user()) {
-    \Guinhawa\Web::go('/guinhawa_system/index.php');
+    \Guinhawa\Web::go(\Guinhawa\Web::url('index.php'));
 }
 ?>
 <!DOCTYPE html>
@@ -20,10 +20,10 @@ if (\Guinhawa\Auth::user()) {
   <meta name="description" content="Sign in to the Guinhawa Poultry Supply management system.">
   <title>Sign in &middot; Guinhawa Poultry Supply</title>
 
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/feather-hd.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/login-background.jpg">
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/login-background.jpg')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css?v=login-story-20261123-4">
 
@@ -106,46 +106,46 @@ if (\Guinhawa\Auth::user()) {
 
       <div class="intro__feathers">
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
         <div class="intro__feather">
-          <img class="intro__feather-img" src="/guinhawa_system/assets/images/feather-hd.png" alt="" width="1841" height="1309" decoding="async">
+          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
         </div>
       </div>
     </div>
@@ -158,7 +158,7 @@ if (\Guinhawa\Auth::user()) {
       </div>
       <img
         class="intro__logo"
-        src="/guinhawa_system/assets/images/guinhawa-logo.png"
+        src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
         alt="Guinhawa Poultry Supply"
         width="512"
         height="512"
@@ -195,7 +195,7 @@ if (\Guinhawa\Auth::user()) {
         <div class="brand__mark">
           <img
             class="brand__logo"
-            src="/guinhawa_system/assets/images/guinhawa-logo.png"
+            src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
             alt="Guinhawa Poultry Supply logo"
             width="512"
             height="512"

@@ -1,7 +1,23 @@
 (function () {
   "use strict";
 
-  var API = "/guinhawa_system/api";
+  var BASE_PATH = (function () {
+    try {
+      var script = document.currentScript;
+      if (script && script.src) {
+        return new URL("../../", script.src).pathname.replace(/\/+$/, "");
+      }
+    } catch (error) {
+      /* fall back to URL path */
+    }
+    return window.location.pathname.replace(/\/login(?:\/.*)?$/, "").replace(/\/+$/, "");
+  })();
+
+  function appUrl(path) {
+    return (BASE_PATH || "") + "/" + String(path || "").replace(/^\/+/, "");
+  }
+
+  var API = appUrl("api");
   var form = document.getElementById("passwordForm");
   var current = document.getElementById("currentPassword");
   var next = document.getElementById("newPassword");
@@ -17,12 +33,12 @@
 
   function roleHome(user) {
     var role = user && user.role ? String(user.role) : "";
-    if (role === "admin") return "/guinhawa_system/admin/index.php";
-    if (role === "inventory-staff") return "/guinhawa_system/inventory/index.php";
+    if (role === "admin") return appUrl("admin/index.php");
+    if (role === "inventory-staff") return appUrl("inventory/index.php");
     if (role === "cashier" || role === "counter-staff" || role === "staff") {
-      return "/guinhawa_system/cashier/index.php";
+      return appUrl("cashier/index.php");
     }
-    return "/guinhawa_system/index.php";
+    return appUrl("index.php");
   }
 
   function setStatus(message, kind) {
@@ -69,7 +85,7 @@
   fetch(API + "/auth/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
     .then(function (response) {
       if (response.status === 401) {
-        window.location.replace("/guinhawa_system/login/index.php?expired=1");
+        window.location.replace(appUrl("login/index.php?expired=1"));
         throw new Error("signed out");
       }
       return response.json();
@@ -146,7 +162,7 @@
       .then(function (result) {
         if (!result.ok) {
           if (result.status === 401) {
-            window.location.replace("/guinhawa_system/login/index.php?expired=1");
+            window.location.replace(appUrl("login/index.php?expired=1"));
             return;
           }
           fail(result.body.error || "The password could not be changed.");
@@ -180,7 +196,7 @@
         credentials: "same-origin",
         headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
       }).finally(function () {
-        window.location.href = "/guinhawa_system/login/index.php?signedout=1";
+        window.location.href = appUrl("login/index.php?signedout=1");
       });
     });
   }

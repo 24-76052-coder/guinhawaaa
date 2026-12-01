@@ -7,7 +7,7 @@ require __DIR__ . '/../backend/bootstrap.php';
 header_remove('Content-Security-Policy');
 
 if (\Guinhawa\Auth::user()) {
-    \Guinhawa\Web::go('/guinhawa_system/index.php');
+    \Guinhawa\Web::go(\Guinhawa\Web::url('index.php'));
 }
 ?>
 <!DOCTYPE html>
@@ -20,9 +20,9 @@ if (\Guinhawa\Auth::user()) {
   <meta name="description" content="Reset your Guinhawa Poultry Supply password with your registered email. A secure code will be sent to that address.">
   <title>Forgot password &middot; Guinhawa Poultry Supply</title>
 
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/login-background.jpg">
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/login-background.jpg')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css?v=login-brand-20261123">
 </head>
@@ -33,7 +33,7 @@ if (\Guinhawa\Auth::user()) {
         <div class="brand__mark">
           <img
             class="brand__logo"
-            src="/guinhawa_system/assets/images/guinhawa-logo.png"
+            src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
             alt="Guinhawa Poultry Supply logo"
             width="512"
             height="512"

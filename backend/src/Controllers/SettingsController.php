@@ -63,6 +63,7 @@ final class SettingsController
         }
 
         if ($fields) {
+            Database::execute('INSERT IGNORE INTO ' . Schema::t('settings') . ' (id) VALUES (1)');
             Database::execute(
                 'UPDATE ' . Schema::t('settings') . ' SET ' . implode(', ', $fields) . ' WHERE id = 1',
                 $params,

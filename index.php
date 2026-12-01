@@ -17,12 +17,11 @@ use Guinhawa\Web;
 
 Web::boot($config);
 
-if (!AccountService::adminExists()) {
-    Web::setupRequired();
-}
-
 $user = Auth::user();
 if (!$user) {
+    if (!AccountService::adminExists()) {
+        Web::setupRequired();
+    }
     Web::go(Web::url('login/index.php'));
 }
 

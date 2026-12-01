@@ -4199,7 +4199,7 @@ a {
   place-items: center;
   background: var(--gq-bg);
   opacity: 1;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.15s ease;
 }
 
 .app-loader.is-hidden {

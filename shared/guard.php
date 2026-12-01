@@ -45,12 +45,11 @@ if (!isset($areaPages[$area]) || !in_array($page, $areaPages[$area], true)) {
     Web::abort(404, 'Page not found', 'That page does not exist.');
 }
 
-if (!AccountService::adminExists()) {
-    Web::setupRequired();
-}
-
 $user = Auth::user();
 if (!$user) {
+    if (!AccountService::adminExists()) {
+        Web::setupRequired();
+    }
     $target = $area . '/' . $page . '.php';
     Web::go(Web::url('login/index.php') . '?expired=1&redirect=' . rawurlencode($target));
 }
@@ -62,4 +61,10 @@ if (!empty($user['mustChangePassword'])) {
 $role = (string) ($user['role'] ?? '');
 if (!in_array($role, $areaRoles[$area], true)) {
     Web::abort(403, 'Access denied', 'Your account cannot open that page.');
+}
+
+// Release the PHP session file lock before rendering HTML so follow-up asset
+// and API requests do not wait behind page output.
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
 }

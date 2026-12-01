@@ -8,12 +8,12 @@
   <meta name="description" content="Guinhawa Poultry Supply user management — create and manage staff accounts.">
   <title>User Management &middot; Guinhawa Admin</title>
 
-  <script src="/guinhawa_system/shared/js/theme-init.js?v=cleanup-20261122-2"></script>
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap5/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/sweetalert2/sweetalert2.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/css/style.css">
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/theme-init.js?v=cleanup-20261122-2')) ?>"></script>
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/css/bootstrap.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap-icons/bootstrap-icons.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/sweetalert2/sweetalert2.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/css/style.css')) ?>">
 </head>
 <body data-page="accounts">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -406,11 +406,11 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/guinhawa_system/shared/bootstrap5/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/guinhawa_system/shared/sweetalert2/sweetalert2.all.min.js" defer></script>
-  <script src="/guinhawa_system/shared/js/store.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/charts.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/app.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/accounts.js?v=cleanup-20261122-2" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/sweetalert2/sweetalert2.all.min.js')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/accounts.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

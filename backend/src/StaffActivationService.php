@@ -425,7 +425,7 @@ final class StaffActivationService
         $config = require __DIR__ . '/../config/config.php';
         $base = rtrim((string) ($config['app']['url'] ?? ''), '/');
         if ($base === '') {
-            $base = rtrim((string) ($config['app_base_path'] ?? '/guinhawa_system'), '/');
+            $base = rtrim((string) ($config['app_base_path'] ?? ''), '/');
         }
 
         return $base . '/login/activate.php?token=' . rawurlencode($token);
@@ -437,7 +437,7 @@ final class StaffActivationService
         $config = require __DIR__ . '/../config/config.php';
         $base = rtrim((string) ($config['app']['url'] ?? ''), '/');
         if ($base === '') {
-            $base = rtrim((string) ($config['app_base_path'] ?? '/guinhawa_system'), '/');
+            $base = rtrim((string) ($config['app_base_path'] ?? ''), '/');
         }
 
         return $base . '/login/index.php';

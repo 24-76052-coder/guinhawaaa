@@ -40,7 +40,7 @@ if (Web::isPost() && $request) {
 
     if ($result['ok']) {
         Web::flash('success', 'Your password was reset. Sign in with your new password.');
-        Web::go('/guinhawa_system/login/index.php?reset=1');
+        Web::go(\Guinhawa\Web::url('login/index.php?reset=1'));
     }
 
     $error = (string) ($result['error'] ?? 'The password could not be reset.');
@@ -54,7 +54,7 @@ if (Web::isPost() && $request) {
   <meta name="theme-color" content="#052e21">
   <meta name="description" content="Choose a new Guinhawa Poultry Supply password.">
   <title>Reset password &middot; Guinhawa Poultry Supply</title>
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css?v=login-brand-20261123">
   <style>
@@ -72,7 +72,7 @@ if (Web::isPost() && $request) {
     <section class="login-card reset-card" aria-labelledby="reset-title">
       <header class="brand">
         <div class="brand__mark">
-          <img class="brand__logo" src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="Guinhawa Poultry Supply logo" width="512" height="512">
+          <img class="brand__logo" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>" alt="Guinhawa Poultry Supply logo" width="512" height="512">
         </div>
         <p class="brand__name">Guinhawa Poultry Supply</p>
       </header>

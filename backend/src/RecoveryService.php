@@ -483,7 +483,7 @@ final class RecoveryService
     {
         $configFile = __DIR__ . '/../config/config.php';
         $all = require $configFile;
-        return rtrim((string) ($all['app']['url'] ?? 'http://localhost/guinhawa_system'), '/');
+        return rtrim((string) ($all['app']['url'] ?? ''), '/');
     }
 
     private static function findRecoverableAccount(string $email): ?array

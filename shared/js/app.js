@@ -19,14 +19,14 @@
       id: "dashboard",
       label: "Admin Dashboard",
       icon: "bi-grid-1x2-fill",
-      href: "/guinhawa_system/admin/index.php",
+      href: Store.url("admin/index.php"),
       roles: ADMIN_ONLY,
     },
     {
       id: "inventory-dashboard",
       label: "Inventory Dashboard",
       icon: "bi-clipboard-data",
-      href: "/guinhawa_system/inventory/index.php",
+      href: Store.url("inventory/index.php"),
       roles: ["Admin", "Inventory Staff"],
     },
     { section: "Inventory Management" },
@@ -57,7 +57,7 @@
       id: "cashier-dashboard",
       label: "Cashier / POS",
       icon: "bi-cart3",
-      href: "/guinhawa_system/cashier/index.php",
+      href: Store.url("cashier/index.php"),
       roles: ["Cashier"],
     },
     {
@@ -122,9 +122,9 @@
   function guardRoute() {
     var session = Store.getSession();
     if (!session) {
-      var redirect = window.location.pathname.replace(/^\/guinhawa_system\//, "") + window.location.search;
+      var redirect = Store.stripBasePath(window.location.pathname) + window.location.search;
       window.location.replace(
-        "/guinhawa_system/login/index.php?redirect=" + encodeURIComponent(redirect)
+        Store.url("login/index.php") + "?redirect=" + encodeURIComponent(redirect)
       );
       return false;
     }
@@ -218,8 +218,8 @@
   };
 
   function currentArea() {
-    var match = window.location.pathname.match(
-      /^\/guinhawa_system\/(admin|inventory|cashier)\//
+    var match = Store.stripBasePath(window.location.pathname).match(
+      /^(admin|inventory|cashier)\//
     );
     return match ? match[1] : "admin";
   }
@@ -245,19 +245,19 @@
     var allowed = roleAreas();
     for (var i = 0; i < allowed.length; i += 1) {
       if (pageExistsIn(allowed[i], file)) {
-        return "/guinhawa_system/" + allowed[i] + "/" + text;
+        return Store.url(allowed[i] + "/" + text);
       }
     }
     return text;
   }
 
   function navHref(item) {
-    if (item.id === "dashboard") return "/guinhawa_system/admin/index.php";
+    if (item.id === "dashboard") return Store.url("admin/index.php");
     if (item.id === "inventory-dashboard") {
-      return "/guinhawa_system/inventory/index.php";
+      return Store.url("inventory/index.php");
     }
     if (item.id === "cashier-dashboard") {
-      return "/guinhawa_system/cashier/index.php";
+      return Store.url("cashier/index.php");
     }
     return canonicalHref(item.href);
   }
@@ -331,7 +331,7 @@
       "</button>" +
       "</div>" +
       '<a class="sidebar-brand text-decoration-none" href="' + Store.roleHome(user.role) + '" aria-label="Guinhawa Poultry Supply dashboard">' +
-      '<img class="sidebar-brand__logo" src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="Guinhawa Poultry Supply logo" width="44" height="44">' +
+      '<img class="sidebar-brand__logo" src="' + Store.url("assets/images/guinhawa-logo.png") + '" alt="Guinhawa Poultry Supply logo" width="44" height="44">' +
       "<span>" +
       '<span class="sidebar-brand__word">Guinhawa</span>' +
       '<span class="sidebar-brand__sub">Poultry Supply</span>' +
@@ -345,7 +345,7 @@
     return (
       '<div class="sidebar-foot">' +
       '<div class="demo-chip"><span class="dot"></span><span>Connected to the Guinhawa MySQL database.</span></div>' +
-      '<a class="sidebar-signout" href="/guinhawa_system/login/index.php" data-signout>' +
+      '<a class="sidebar-signout" href="' + Store.url("login/index.php") + '" data-signout>' +
       '<i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Sign out</span>' +
       "</a>" +
       "</div>"
@@ -380,7 +380,7 @@
         '<div class="offcanvas offcanvas-start sidebar-offcanvas" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">' +
         '<div class="offcanvas-header">' +
         '<div class="d-flex align-items-center gap-2" id="mobileSidebarLabel">' +
-        '<img src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="" width="38" height="38" style="border-radius:50%;background:rgba(255,255,255,.06);padding:2px">' +
+        '<img src="' + Store.url("assets/images/guinhawa-logo.png") + '" alt="" width="38" height="38" style="border-radius:50%;background:rgba(255,255,255,.06);padding:2px">' +
         "<div>" +
         '<span class="sidebar-brand__word">Guinhawa</span>' +
         '<span class="sidebar-brand__sub">Poultry Supply</span>' +
@@ -576,7 +576,7 @@
       '<a class="dropdown-item" href="' + Store.roleHome(user.role) + '"><i class="bi bi-speedometer2"></i> My dashboard</a>' +
       '<a class="dropdown-item" href="' + canonicalHref("settings.php") + '"><i class="bi bi-gear"></i> Workspace settings</a>' +
       '<div class="dropdown-divider"></div>' +
-      '<a class="dropdown-item text-danger" href="/guinhawa_system/login/index.php" data-signout><i class="bi bi-box-arrow-right"></i> Sign out</a>' +
+      '<a class="dropdown-item text-danger" href="' + Store.url("login/index.php") + '" data-signout><i class="bi bi-box-arrow-right"></i> Sign out</a>' +
       "</div>" +
       "</div>" +
       "</div>" +
@@ -1289,7 +1289,7 @@
     loader.className = "app-loader";
     loader.innerHTML =
       '<div class="app-loader__inner">' +
-      '<img src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="" width="56" height="56">' +
+      '<img src="' + Store.url("assets/images/guinhawa-logo.png") + '" alt="" width="56" height="56">' +
       '<span class="spinner-border" role="status" aria-hidden="true"></span>' +
       '<span class="app-loader__text">Loading workspace&hellip;</span>' +
       "</div>";
@@ -1299,12 +1299,12 @@
   function hideLoader() {
     var loader = document.getElementById("appLoader");
     if (!loader) return;
-    window.setTimeout(function () {
+    window.requestAnimationFrame(function () {
       loader.classList.add("is-hidden");
       window.setTimeout(function () {
         if (loader.parentNode) loader.remove();
-      }, 320);
-    }, 180);
+      }, 160);
+    });
   }
 
   function setBusy(button, busy, label) {

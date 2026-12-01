@@ -30,6 +30,27 @@ final class EmployeeController
         Http::json(['employees' => array_map([Users::class, 'mapEmployee'], $rows)]);
     }
 
+    public static function allStaff(string $whereSql = '', array $params = []): array
+    {
+        $clauses = [
+            "role IN ('inventory-staff', 'cashier', 'counter-staff', 'staff')",
+            'deleted_at IS NULL',
+        ];
+        if ($whereSql !== '') {
+            $clauses[] = $whereSql;
+        }
+
+        $rows = Database::fetchAll(
+            'SELECT *, employee_code AS employee_id
+             FROM ' . Schema::t('users') . '
+             WHERE ' . implode(' AND ', $clauses) . "
+             ORDER BY status = 'active' DESC, status = 'pending' DESC, full_name ASC",
+            $params,
+        );
+
+        return array_map([Users::class, 'mapEmployee'], $rows);
+    }
+
     public static function index(): never
     {
         Auth::requireAdmin();
@@ -37,10 +58,7 @@ final class EmployeeController
         $role = Http::query('role');
         $status = Http::query('status');
 
-        $where = [
-            "role IN ('inventory-staff', 'cashier', 'counter-staff', 'staff')",
-            'deleted_at IS NULL',
-        ];
+        $where = [];
         $params = [];
 
         if ($role !== '') {
@@ -60,15 +78,7 @@ final class EmployeeController
             array_push($params, $term, $term, $term, $term, $term);
         }
 
-        $rows = Database::fetchAll(
-            'SELECT *, employee_code AS employee_id
-             FROM ' . Schema::t('users') . '
-             WHERE ' . implode(' AND ', $where) . "
-             ORDER BY status = 'active' DESC, status = 'pending' DESC, full_name ASC",
-            $params,
-        );
-
-        Http::json(['employees' => array_map([Users::class, 'mapEmployee'], $rows)]);
+        Http::json(['employees' => self::allStaff(implode(' AND ', $where), $params)]);
     }
 
     public static function store(): never

@@ -87,7 +87,7 @@
     var product = Store.findProduct(entry.productId);
     var image = product
       ? Store.productImage(product)
-      : "/guinhawa_system/shared/assets/products/generic.svg";
+      : Store.url("shared/assets/products/generic.svg");
     return '<img class="product-thumb" src="' + image + '" alt="" width="42" height="42">';
   }
 

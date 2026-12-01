@@ -204,7 +204,7 @@
         '<label class="image-choice">' +
         '<input type="radio" name="productImage" value="' + image.file + '"' + (index === IMAGES.length - 1 ? " checked" : "") + ">" +
         '<span class="image-choice__box">' +
-        '<img src="/guinhawa_system/shared/assets/products/' + image.file + '" alt="">' +
+        '<img src="' + Store.url("shared/assets/products/" + image.file) + '" alt="">' +
         "<span>" + UI.escape(image.label) + "</span>" +
         "</span></label>"
       );

@@ -8,11 +8,11 @@
   <meta name="description" content="Guinhawa Poultry Supply cashier point of sale.">
   <title>Cashier &amp; POS &middot; Guinhawa Admin</title>
 
-  <script src="/guinhawa_system/shared/js/theme-init.js?v=cleanup-20261122-2"></script>
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap5/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/css/style.css">
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/theme-init.js?v=cleanup-20261122-2')) ?>"></script>
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/css/bootstrap.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap-icons/bootstrap-icons.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/css/style.css')) ?>">
 </head>
 <body data-area="cashier" data-page="cashier-dashboard">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -230,7 +230,7 @@
         </div>
         <div class="modal-body">
           <div class="alert-row mb-3" id="weightProduct">
-            <img class="product-thumb" src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="" width="46" height="46">
+            <img class="product-thumb" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>" alt="" width="46" height="46">
             <div class="alert-row__body">
               <span class="alert-row__name" id="weightName">&mdash;</span>
               <span class="alert-row__meta" id="weightMeta">&mdash;</span>
@@ -291,10 +291,10 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/guinhawa_system/shared/bootstrap5/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/guinhawa_system/shared/js/store.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/charts.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/app.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/cashier.js?v=cleanup-20261122-2" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/cashier.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

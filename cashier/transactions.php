@@ -8,11 +8,11 @@
   <meta name="description" content="Guinhawa Poultry Supply sales and transactions.">
   <title>Transactions &middot; Guinhawa Admin</title>
 
-  <script src="/guinhawa_system/shared/js/theme-init.js?v=cleanup-20261122-2"></script>
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap5/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/guinhawa_system/shared/css/style.css">
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/theme-init.js?v=cleanup-20261122-2')) ?>"></script>
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/css/bootstrap.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap-icons/bootstrap-icons.min.css')) ?>">
+  <link rel="stylesheet" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/css/style.css')) ?>">
 </head>
 <body data-area="cashier" data-page="transactions">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -37,7 +37,7 @@
           <button class="btn btn-outline-app" type="button" id="exportTransactions">
             <i class="bi bi-download" aria-hidden="true"></i> Export CSV
           </button>
-          <a class="btn btn-outline-app" href="/guinhawa_system/cashier/index.php">
+          <a class="btn btn-outline-app" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('cashier/index.php')) ?>">
             <i class="bi bi-cart3" aria-hidden="true"></i> Open POS
           </a>
           <button class="btn btn-brand" type="button" id="newSaleBtn">
@@ -118,7 +118,7 @@
             <h2 class="panel__title"><i class="bi bi-journal-text" aria-hidden="true"></i> Sales journal</h2>
             <p class="panel__sub">Newest transactions first &middot; click a column to sort</p>
           </div>
-          <a class="panel-link" href="/guinhawa_system/admin/reports.php" data-admin-only>Sales reports <i class="bi bi-arrow-right"></i></a>
+          <a class="panel-link" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('admin/reports.php')) ?>" data-admin-only>Sales reports <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="panel__body panel__body--flush">
           <div class="table-responsive table-scroll">
@@ -269,10 +269,10 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="/guinhawa_system/shared/bootstrap5/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/guinhawa_system/shared/js/store.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/charts.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/app.js?v=cleanup-20261122-2" defer></script>
-  <script src="/guinhawa_system/shared/js/transactions.js?v=cleanup-20261122-2" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/transactions.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

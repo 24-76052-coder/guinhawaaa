@@ -10,11 +10,11 @@ namespace Guinhawa;
  */
 final class Web
 {
-    private static string $basePath = '/guinhawa';
+    private static string $basePath = '';
 
     public static function boot(array $config): void
     {
-        self::$basePath = rtrim((string) ($config['app_base_path'] ?? '/guinhawa'), '/');
+        self::$basePath = rtrim((string) ($config['app_base_path'] ?? ''), '/');
 
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');

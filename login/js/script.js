@@ -405,21 +405,20 @@
 
     if (buttonLabel) buttonLabel.textContent = "Signing in…";
 
-    window.setTimeout(function () {
-      var pending =
-        Store && typeof Store.login === "function"
-          ? Store.login(
-              username.value,
-              password.value,
-              !!(remember && remember.checked)
-            )
-          : Promise.resolve({
-              ok: false,
-              message:
-                "Sign-in is unavailable. Reload the page and try again.",
-            });
+    var pending =
+      Store && typeof Store.login === "function"
+        ? Store.login(
+            username.value,
+            password.value,
+            !!(remember && remember.checked)
+          )
+        : Promise.resolve({
+            ok: false,
+            message:
+              "Sign-in is unavailable. Reload the page and try again.",
+          });
 
-      Promise.resolve(pending).then(function (result) {
+    Promise.resolve(pending).then(function (result) {
       if (!result.ok) {
         resetButton();
         setFieldError(password, result.message);
@@ -435,7 +434,7 @@
         );
         window.setTimeout(function () {
           window.location.href = result.home;
-        }, 650);
+        }, 150);
         return;
       }
 
@@ -472,13 +471,14 @@
       var permitted = allowed[result.user.role] || [];
       var destination =
         requestedFile && permitted.indexOf(requestedFile) > -1
-          ? "/guinhawa_system/" + requested.replace(/^\/+/, "")
+          ? (window.GuinhawaStore && typeof window.GuinhawaStore.url === "function"
+              ? window.GuinhawaStore.url(requested.replace(/^\/+/, ""))
+              : window.location.pathname.replace(/\/login(?:\/.*)?$/, "") + "/" + requested.replace(/^\/+/, ""))
           : result.home;
 
       window.setTimeout(function () {
         window.location.href = destination;
-      }, 650);
-      });
-    }, 600);
+      }, 150);
+    });
   });
 })();

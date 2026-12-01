@@ -1,8 +1,7 @@
 RewriteEngine On
 
 # JSON API front controller.
-RewriteCond %{REQUEST_URI} ^/guinhawa_system/api/(.*)$
-RewriteRule ^api/(.*)$ backend/api/index.php [QSA,L]
+RewriteRule ^api(?:/(.*))?$ backend/api/index.php [QSA,L]
 
 # Never serve source control, backend source, schema, scripts or archives.
 RewriteRule ^(?:\.git|archive|backend/(?!api(?:/|$)))(?:/|$) - [F,L]
@@ -11,18 +10,26 @@ RewriteRule ^(?:\.git|archive|backend/(?!api(?:/|$)))(?:/|$) - [F,L]
 # The dashboards now live in role folders. Keep old bookmarks working.
 
 # Sign-in pages.
-RewriteRule ^guinhawa-login/?$ /guinhawa_system/login/index.php [R=301,L]
-RewriteRule ^guinhawa-login/index\.html$ /guinhawa_system/login/index.php [R=301,L,QSA]
-RewriteRule ^guinhawa-login/change-password\.html$ /guinhawa_system/login/change-password.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-login/?$
+RewriteRule ^guinhawa-login/?$ %1/login/index.php [R=301,L]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-login/index\.html$
+RewriteRule ^guinhawa-login/index\.html$ %1/login/index.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-login/change-password\.html$
+RewriteRule ^guinhawa-login/change-password\.html$ %1/login/change-password.php [R=301,L,QSA]
 
 # Old flat dashboard entry points.
-RewriteRule ^guinhawa-admin/?$ /guinhawa_system/admin/index.php [R=301,L]
-RewriteRule ^guinhawa-admin/index\.html$ /guinhawa_system/admin/index.php [R=301,L,QSA]
-RewriteRule ^guinhawa-admin/inventory-dashboard\.html$ /guinhawa_system/inventory/index.php [R=301,L,QSA]
-RewriteRule ^guinhawa-admin/cashier-dashboard\.html$ /guinhawa_system/cashier/index.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-admin/?$
+RewriteRule ^guinhawa-admin/?$ %1/admin/index.php [R=301,L]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-admin/index\.html$
+RewriteRule ^guinhawa-admin/index\.html$ %1/admin/index.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-admin/inventory-dashboard\.html$
+RewriteRule ^guinhawa-admin/inventory-dashboard\.html$ %1/inventory/index.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-admin/cashier-dashboard\.html$
+RewriteRule ^guinhawa-admin/cashier-dashboard\.html$ %1/cashier/index.php [R=301,L,QSA]
 
 # Every other old admin page is an Admin-area page with the same name.
-RewriteRule ^guinhawa-admin/([A-Za-z0-9_-]+)\.html$ /guinhawa_system/admin/$1.php [R=301,L,QSA]
+RewriteCond %{REQUEST_URI} ^(.*)/guinhawa-admin/([A-Za-z0-9_-]+)\.html$
+RewriteRule ^guinhawa-admin/([A-Za-z0-9_-]+)\.html$ %1/admin/$1.php [R=301,L,QSA]
 
 # Never allow the raw shell or backup files to be downloaded.
 <FilesMatch "(?i)^(?:.*\.sql|.*\.bak|.*\.tmp|.*\.md|composer\.(?:json|lock)|package(?:-lock)?\.json|\.env.*)$">
@@ -30,3 +37,18 @@ RewriteRule ^guinhawa-admin/([A-Za-z0-9_-]+)\.html$ /guinhawa_system/admin/$1.ph
 </FilesMatch>
 
 DirectoryIndex index.php
+
+# Compress text responses when mod_deflate is active.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Cache static frontend assets in the browser (PHP & API responses remain no-store).
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:woff2?|ttf|eot|svg|png|jpe?g|webp|gif|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "\.(?:css|js)$">
+        Header set Cache-Control "public, max-age=3600, must-revalidate"
+    </FilesMatch>
+</IfModule>

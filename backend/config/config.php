@@ -21,6 +21,41 @@ declare(strict_types=1);
 
 $cookieSecure = getenv('GUINHAWA_COOKIE_SECURE');
 
+$detectBasePath = static function (): string {
+    $envBase = getenv('GUINHAWA_BASE_PATH');
+    if ($envBase !== false && trim($envBase) !== '') {
+        return rtrim(trim($envBase), '/');
+    }
+
+    if (PHP_SAPI !== 'cli' && !empty($_SERVER['SCRIPT_NAME'])) {
+        $script = str_replace('\\', '/', (string) $_SERVER['SCRIPT_NAME']);
+        $stripped = preg_replace(
+            '#/(?:(?:admin|inventory|cashier|login)/[^/]+|backend/api/index|index)\.php$#',
+            '',
+            $script,
+        );
+        if (is_string($stripped) && $stripped !== $script) {
+            $trimmed = '/' . trim($stripped, '/');
+            return $trimmed === '/' ? '' : $trimmed;
+        }
+    }
+
+    $projectRoot = rtrim(str_replace('\\', '/', dirname(__DIR__, 2)), '/');
+    $docRoot = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+    if ($docRoot !== '' && str_starts_with(strtolower($projectRoot), strtolower($docRoot))) {
+        $relative = substr($projectRoot, strlen($docRoot));
+        $relative = '/' . trim((string) $relative, '/');
+        return $relative === '/' ? '' : $relative;
+    }
+
+    return '/' . basename($projectRoot);
+};
+
+$appBasePath = $detectBasePath();
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+$defaultAppUrl = $scheme . '://' . $host . $appBasePath;
+
 $config = [
     'db' => [
         'host' => getenv('GUINHAWA_DB_HOST') ?: '127.0.0.1',
@@ -48,9 +83,8 @@ $config = [
         'secure' => $cookieSecure === false ? '' : $cookieSecure,
     ],
 
-    // Public URL prefix used by the PHP-rendered sign-in pages. The existing
-    // React dashboard keeps its own absolute asset paths under the same prefix.
-    'app_base_path' => rtrim(getenv('GUINHAWA_BASE_PATH') ?: '/guinhawa_system', '/'),
+    // Public URL prefix used by the PHP-rendered sign-in and dashboard pages.
+    'app_base_path' => $appBasePath,
 
     // Transactional email for the Admin OTP recovery flow.
     //
@@ -92,7 +126,7 @@ $config = [
         'debug' => filter_var(getenv('GUINHAWA_DEBUG') ?: '0', FILTER_VALIDATE_BOOL),
         // Absolute base used in emailed links. Change this when the
         // system is hosted somewhere other than this local XAMPP folder.
-        'url' => rtrim(getenv('GUINHAWA_APP_URL') ?: 'http://localhost/guinhawa_system', '/'),
+        'url' => rtrim(getenv('GUINHAWA_APP_URL') ?: $defaultAppUrl, '/'),
     ],
 ];
 

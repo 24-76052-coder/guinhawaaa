@@ -57,9 +57,9 @@ $safeToken = htmlspecialchars($token, ENT_QUOTES, 'UTF-8');
   <meta name="description" content="Activate your Guinhawa Agri-Poultry Supply staff account.">
   <title>Activate account &middot; Guinhawa Poultry Supply</title>
 
-  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/guinhawa-logo.png">
-  <link rel="preload" as="image" href="/guinhawa_system/assets/images/login-background.jpg">
+  <link rel="icon" type="image/png" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>">
+  <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/login-background.jpg')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -70,7 +70,7 @@ $safeToken = htmlspecialchars($token, ENT_QUOTES, 'UTF-8');
         <div class="brand__mark">
           <img
             class="brand__logo"
-            src="/guinhawa_system/assets/images/guinhawa-logo.png"
+            src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
             alt="Guinhawa Poultry Supply logo"
             width="512"
             height="512"
