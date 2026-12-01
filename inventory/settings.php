@@ -1,0 +1,41 @@
+<?php require __DIR__ . '/../shared/guard.php'; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00291c">
+  <meta name="description" content="Guinhawa Poultry Supply workspace settings.">
+  <title>Settings &middot; Guinhawa</title>
+
+  <script src="/guinhawa_system/shared/js/theme-init.js?v=cleanup-20261122-2"></script>
+  <link rel="icon" type="image/png" href="/guinhawa_system/assets/images/guinhawa-logo.png">
+  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/guinhawa_system/shared/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/guinhawa_system/shared/css/style.css?v=profile-crop-4">
+</head>
+<body data-area="inventory" data-page="settings">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <div id="sidebarRoot"></div>
+  <div id="offcanvasRoot"></div>
+
+  <div class="app-main">
+    <div id="topbarRoot"></div>
+
+    <main class="page-content" id="mainContent">
+      <?php require __DIR__ . '/../shared/partials/settings-body.php'; ?>
+    </main>
+
+    <div id="footerRoot"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/guinhawa_system/shared/bootstrap5/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/guinhawa_system/shared/js/store.js?v=cleanup-20261122-2" defer></script>
+  <script src="/guinhawa_system/shared/js/charts.js?v=cleanup-20261122-2" defer></script>
+  <script src="/guinhawa_system/shared/js/app.js?v=cleanup-20261122-2" defer></script>
+  <script src="/guinhawa_system/shared/js/settings.js?v=cleanup-20261122-2" defer></script>
+</body>
+</html>
