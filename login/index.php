@@ -25,45 +25,9 @@ if (\Guinhawa\Auth::user()) {
   <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>">
   <link rel="preload" as="image" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/login-background.jpg')) ?>">
   <link rel="stylesheet" href="../shared/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="css/style.css?v=login-story-20261123-4">
+  <link rel="stylesheet" href="css/style.css?v=login-react-egg-20261130-22">
 
-  <!-- Skip the intro unless this is a fresh visit to the system. It must not
-       replay when the page is refreshed or when someone signs out. -->
-  <script>
-    (function () {
-      try {
-        var params = new URLSearchParams(window.location.search);
-        var signedOut = params.has("signedout");
-
-        var seen = false;
-        try {
-          seen = window.sessionStorage.getItem("guinhawa_intro_seen") === "1";
-        } catch (error) {
-          /* sessionStorage is optional. */
-        }
-
-        var reduceMotion =
-          window.matchMedia &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        var skip = signedOut || seen || reduceMotion;
-
-        if (skip) {
-          document.documentElement.classList.add("no-intro");
-        }
-
-        // Remember the visit either way, so returning to the sign-in page in
-        // this tab (including after signing out) never replays the intro.
-        try {
-          window.sessionStorage.setItem("guinhawa_intro_seen", "1");
-        } catch (error) {
-          /* sessionStorage is optional. */
-        }
-      } catch (error) {
-        document.documentElement.classList.add("no-intro");
-      }
-    })();
-  </script>
+  <!-- The intro plays unconditionally on every load, including refresh. -->
   <noscript>
     <style>
       .intro { display: none !important; }
@@ -74,99 +38,7 @@ if (\Guinhawa\Auth::user()) {
 </head>
 <body class="intro-active">
   <div class="intro" id="intro">
-    <div class="intro__backdrop" aria-hidden="true"></div>
-
-    <div class="intro__fx" aria-hidden="true">
-      <div class="intro__lighting">
-        <span class="intro__ray intro__ray--one"></span>
-        <span class="intro__ray intro__ray--two"></span>
-        <span class="intro__ray intro__ray--three"></span>
-        <span class="intro__ray intro__ray--four"></span>
-        <span class="intro__ray intro__ray--five"></span>
-      </div>
-
-      <div class="intro__horizon">
-        <span class="intro__horizon-glow"></span>
-        <span class="intro__horizon-line"></span>
-        <span class="intro__horizon-reflection"></span>
-      </div>
-
-      <div class="intro__atmosphere">
-        <span class="intro__orb intro__orb--one"></span>
-        <span class="intro__orb intro__orb--two"></span>
-      </div>
-
-      <div class="intro__particles" id="introParticles"></div>
-
-      <div class="intro__trails">
-        <span class="intro__trail intro__trail--one"><span class="intro__trail-ring"></span></span>
-        <span class="intro__trail intro__trail--two"><span class="intro__trail-ring"></span></span>
-        <span class="intro__trail intro__trail--three"><span class="intro__trail-ring"></span></span>
-      </div>
-
-      <div class="intro__feathers">
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-        <div class="intro__feather">
-          <img class="intro__feather-img" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/feather-hd.png')) ?>" alt="" width="1841" height="1309" decoding="async">
-        </div>
-      </div>
-    </div>
-
-    <div class="intro__stage">
-      <div class="intro__logo-fx" aria-hidden="true">
-        <span class="intro__logo-burst"></span>
-        <span class="intro__logo-glow"></span>
-        <span class="intro__lens-flare"></span>
-      </div>
-      <img
-        class="intro__logo"
-        src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
-        alt="Guinhawa Poultry Supply"
-        width="512"
-        height="512"
-        decoding="async"
-      >
-    </div>
-
-    <button class="intro__skip" id="introSkip" type="button">Skip intro</button>
+    <div id="introReactRoot"></div>
   </div>
 
   <main class="scene">
@@ -192,14 +64,11 @@ if (\Guinhawa\Auth::user()) {
 
     <section class="login-card" aria-labelledby="signin-title">
       <header class="brand">
+        <!-- The intro logo lands here and stays as the sign-in page logo. -->
         <div class="brand__mark">
-          <img
-            class="brand__logo"
-            src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>"
-            alt="Guinhawa Poultry Supply logo"
-            width="512"
-            height="512"
-          >
+          <noscript>
+            <img class="brand__logo" src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('assets/images/guinhawa-logo.png')) ?>" alt="Guinhawa Poultry Supply logo" width="512" height="512">
+          </noscript>
         </div>
         <p class="brand__name">Guinhawa Poultry Supply</p>
       </header>
@@ -329,7 +198,11 @@ if (\Guinhawa\Auth::user()) {
     </section>
   </main>
 
-  <script src="../shared/js/store.js?v=store-email-only-20261123" defer></script>
-  <script src="js/script.js?v=login-brand-20261123" defer></script>
+  <script src="vendor/react/react.production.min.js" defer></script>
+  <script src="vendor/react/react-dom.production.min.js" defer></script>
+  <script src="vendor/react/framer-motion.js" defer></script>
+  <script src="js/intro-app.js?v=login-react-egg-20261130-22" defer></script>
+  <script src="../shared/js/store.js?v=sales-split-20261201-1" defer></script>
+  <script src="js/script.js?v=login-react-egg-20261130-22" defer></script>
 </body>
 </html>

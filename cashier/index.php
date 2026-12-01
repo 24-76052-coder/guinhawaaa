@@ -29,12 +29,15 @@
           <div class="page-eyebrow"><i class="bi bi-cart3" aria-hidden="true"></i> Cashier</div>
           <h1 class="page-title">Point of Sale</h1>
           <p class="page-sub">
-            Search the catalog, build the cart, and complete the sale.
-            Feeds are sold by kilogram &mdash; pick the exact weight when you add them.
+            Sell feeds, cat food and dog food by kilogram or by peso amount (minimum &#8369;20).
+            Selling full sacks? Use the Sacks / Whole Bags page.
           </p>
         </div>
         <div class="page-actions">
           <span class="badge-soft" id="cashierDate">&mdash;</span>
+          <a class="btn btn-outline-app" href="sacks.php">
+            <i class="bi bi-bag" aria-hidden="true"></i> Sell sacks
+          </a>
           <a class="btn btn-outline-app" href="attendance.php">
             <i class="bi bi-calendar2-check" aria-hidden="true"></i> My attendance
           </a>
@@ -70,25 +73,13 @@
 
           <div class="pos-cart__customer">
             <div class="pos-customer-grid">
-              <div>
+              <div style="grid-column:1/-1">
                 <label class="form-label" for="posCustomer">Customer</label>
                 <div class="pos-input-icon">
                   <i class="bi bi-person" aria-hidden="true"></i>
                   <input class="form-control form-control-sm" id="posCustomer" type="text" list="posCustomerOptions" value="Walk-in Customer" placeholder="Walk-in Customer">
                 </div>
                 <datalist id="posCustomerOptions"></datalist>
-              </div>
-              <div>
-                <label class="form-label">Order type</label>
-                <div class="segmented segmented--order" id="posOrderTypeGroup" role="radiogroup" aria-label="Order type">
-                  <button class="segmented__btn is-active" type="button" role="radio" aria-checked="true" data-value="Walk-in">
-                    <i class="bi bi-shop" aria-hidden="true"></i> Walk-in
-                  </button>
-                  <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-value="Online">
-                    <i class="bi bi-globe2" aria-hidden="true"></i> Online
-                  </button>
-                </div>
-                <input id="posOrderType" type="hidden" value="Walk-in">
               </div>
             </div>
           </div>
@@ -181,6 +172,25 @@
         </button>
       </div>
 
+      <section class="panel mb-3">
+        <div class="panel__header">
+          <div>
+            <h2 class="panel__title"><i class="bi bi-graph-up" aria-hidden="true"></i> Sales analytics</h2>
+            <p class="panel__sub" id="posAnalyticsSub">Completed POS transactions only</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <input class="form-control form-control-sm" type="date" id="posAnalyticsFrom" aria-label=" Analytics from date" style="width:150px">
+            <input class="form-control form-control-sm" type="date" id="posAnalyticsTo" aria-label="Analytics to date" style="width:150px">
+            <button class="btn btn-outline-app btn-sm" type="button" id="posAnalyticsApply"><i class="bi bi-funnel" aria-hidden="true"></i> Apply</button>
+          </div>
+        </div>
+        <div class="panel__body">
+          <div class="row g-2 mb-3" id="posAnalyticsStats"></div>
+          <div id="posAnalyticsChart"></div>
+          <div class="mt-3" id="posAnalyticsTop"></div>
+        </div>
+      </section>
+
       <section class="panel">
         <div class="panel__header">
           <div>
@@ -222,8 +232,8 @@
           <div class="d-flex align-items-center gap-3">
             <div class="modal-icon"><i class="bi bi-basket" aria-hidden="true"></i></div>
             <div>
-              <h2 class="modal-title" id="weightModalTitle">Choose weight</h2>
-              <div class="text-app-muted" style="font-size:.8rem">Sold by kilogram &middot; decimals allowed</div>
+              <h2 class="modal-title" id="weightModalTitle">Sell by kg or amount</h2>
+              <div class="text-app-muted" style="font-size:.8rem">Kilograms or pesos &middot; minimum &#8369;20 per sale</div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-app" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -237,16 +247,22 @@
             </div>
           </div>
 
-          <div class="form-section-title">Quick picks</div>
-          <div class="weight-presets" id="weightPresets">
-            <button class="weight-preset" type="button" data-weight="0.5">0.5 kg</button>
-            <button class="weight-preset" type="button" data-weight="1">1 kg</button>
-            <button class="weight-preset active" type="button" data-weight="1.5">1.5 kg</button>
-            <button class="weight-preset" type="button" data-weight="2.5">2.5 kg</button>
+          <div class="segmented segmented--order mb-3" id="weightModeGroup" role="radiogroup" aria-label="Amount mode">
+            <button class="segmented__btn is-active" type="button" role="radio" aria-checked="true" data-value="kg">
+              <i class="bi bi-basket" aria-hidden="true"></i> Kilograms
+            </button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-value="peso">
+              <i class="bi bi-cash-coin" aria-hidden="true"></i> Peso amount
+            </button>
           </div>
+          <input id="weightMode" type="hidden" value="kg">
 
-          <label class="form-label" for="weightInput">Custom weight (kg)</label>
+          <div class="form-section-title">Quick picks</div>
+          <div class="weight-presets" id="weightPresets"></div>
+
+          <label class="form-label" for="weightInput" id="weightInputLabel">Weight (kg)</label>
           <input class="form-control" id="weightInput" type="number" min="0.1" step="0.1" value="1.5" inputmode="decimal">
+          <div class="form-text" id="weightHint">Enter the exact number of kilograms to add.</div>
           <div class="invalid-feedback" id="weightError">Enter a weight greater than zero and within available stock.</div>
 
           <div class="weight-summary mt-3">
@@ -292,9 +308,10 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/cashier.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/cashier.js?v=sales-split-20261201-1')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/pos-analytics.js?v=sales-import-20261130-1')) ?>" defer></script>
 </body>
 </html>

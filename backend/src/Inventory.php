@@ -165,6 +165,43 @@ final class Inventory
         return Database::lastId();
     }
 
+    /**
+     * Append a received stock lot. Batches are never overwritten, so earlier
+     * receipts and their expiry dates stay auditable.
+     */
+    public static function recordBatch(
+        int $productId,
+        string $variantKey,
+        float $quantity,
+        ?string $receivedDate,
+        ?string $expirationDate,
+        string $supplierName,
+        string $reference,
+        ?int $movementId = null,
+        string $batchNo = '',
+    ): void {
+        if ($quantity <= 0) {
+            return;
+        }
+        Database::execute(
+            'INSERT INTO product_batches
+                (product_id, variant_key, batch_no, quantity, received_date, expiration_date,
+                 supplier_name, reference, movement_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $productId,
+                $variantKey,
+                mb_substr($batchNo, 0, 60),
+                $quantity,
+                $receivedDate,
+                $expirationDate,
+                mb_substr($supplierName, 0, 160),
+                mb_substr($reference, 0, 40),
+                $movementId,
+            ],
+        );
+    }
+
     /** @return array{0: string, 1: string} */
     private static function movementType(string $action, float $next, float $previous): array
     {

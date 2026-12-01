@@ -295,6 +295,7 @@
       transactions: [],
       attendance: [],
       history: [],
+      productBatches: [],
     };
   }
 
@@ -444,6 +445,7 @@
           cost: Number(product.cost) || 0,
           price: Number(variant.price) || 0,
           expiry: toISO(product.expiration_date),
+          receivedDate: toISO(product.received_date),
           sellByWeight: /kilo|kg/i.test(String(variant.unit)),
           supplierId: supplierId(product.supplier),
           supplierName: product.supplier || "",
@@ -461,7 +463,9 @@
       id: "s" + sale.id,
       saleId: Number(sale.id),
       invoice: sale.receipt_no,
-      date: toISO(sale.created_at, true) || toISO(sale.date, true),
+      // Use the business date (order_date), not the audit timestamp. Backdated
+      // imports and corrected sales must appear on the day they happened.
+      date: toISO(sale.date, true) || toISO(sale.created_at, true),
       customer: sale.customer || "Walk-in Customer",
       orderType: sale.order_type || "Walk-in",
       cashierId: "",
@@ -486,6 +490,8 @@
       discount: Number(sale.discount) || 0,
       total: Number(sale.total) || 0,
       payment: sale.payment_method || "Cash",
+      amountTendered: Number(sale.amount_tendered) || 0,
+      changeDue: Number(sale.change_due) || 0,
       status: sale.status === "Paid" ? "Completed" : sale.status || "Completed",
       notes: "",
     };
@@ -593,6 +599,21 @@
 
     data.transactions = (state.sales || []).map(mapSale);
     data.history = (state.stockMoves || []).map(mapStockMove);
+    data.productBatches = (state.productBatches || []).map(function (batch) {
+      return {
+        id: Number(batch.id),
+        productId: Number(batch.product_id),
+        product: batch.product_name,
+        variant: batch.variant,
+        batchNo: batch.batch_no,
+        qty: Number(batch.quantity) || 0,
+        receivedDate: toISO(batch.received_date),
+        expiry: toISO(batch.expiration_date),
+        supplier: batch.supplier,
+        reference: batch.reference,
+        state: batch.expiry_state,
+      };
+    });
     data.attendance = (state.attendance || []).map(mapAttendanceRow);
     data.meta = {
       demo: false,
@@ -1071,7 +1092,9 @@
     var end = String(endDate || "").slice(0, 10);
     return data.transactions.filter(function (txn) {
       var day = String(txn.date || "").slice(0, 10);
-      return day >= start && day <= end;
+      var status = String(txn.status || "Completed").toLowerCase();
+      var counted = status === "completed" || status === "paid";
+      return counted && day >= start && day <= end;
     });
   }
 
@@ -1124,7 +1147,7 @@
         return totals[key];
       })
       .sort(function (a, b) {
-        return b.revenue - a.revenue;
+        return b.qty - a.qty || b.revenue - a.revenue;
       })
       .slice(0, limit || 5);
   }
@@ -1162,6 +1185,7 @@
       minimum: values.minStock,
       cost: values.cost,
       expiration_date: values.expiry || "",
+      received_date: values.receivedDate || "",
       supplier: supplierName(values.supplierId) || values.supplierName || "",
       image: imageReference(values.image),
     };
@@ -1245,6 +1269,9 @@
     if (direction === "in") {
       payload.supplier_id = info.supplierId || "";
       payload.supplier = supplierName(info.supplierId) || info.supplierName || "";
+      if (info.expiry) payload.expiration_date = info.expiry;
+      if (info.receivedDate) payload.received_date = info.receivedDate;
+      if (info.batchNo) payload.batch_no = info.batchNo;
       result = api("POST", "/stock/in", payload);
     } else {
       payload.reason = OUT_REASON[info.reason] || "Usage";
@@ -1296,7 +1323,8 @@
       items: lines,
       payment_method: payload.payment === "GCash" ? "GCash" : "Cash",
       customer: payload.customer || "Walk-in Customer",
-      order_type: payload.orderType === "Online" ? "Online" : "Walk-in",
+      // New sales never submit an order type. The API defaults to Walk-in so
+      // historic transactions and receipts keep their recorded value.
       discount: Number(payload.discount) || 0,
       transaction_id: "WEB-" + uid("txn").toUpperCase(),
       amount_tendered: payload.amountTendered,
@@ -1765,6 +1793,87 @@
     return { ok: true };
   }
 
+  /* -------------------------- Categories / uploads ------------------------ */
+
+  function productCategories() {
+    var result = api("GET", "/product-categories");
+    if (!result.ok) {
+      handleUnauthorized(result);
+      return [];
+    }
+    return (result.data && result.data.categories) || [];
+  }
+
+  function saveCategory(values, editingId) {
+    var result = api(
+      editingId ? "PUT" : "POST",
+      editingId ? "/product-categories/" + editingId : "/product-categories",
+      values,
+    );
+    if (!result.ok) {
+      handleUnauthorized(result);
+      return { ok: false, message: result.message };
+    }
+    return { ok: true, categories: (result.data && result.data.categories) || [] };
+  }
+
+  function deleteCategory(id) {
+    var result = api("DELETE", "/product-categories/" + id);
+    if (!result.ok) {
+      handleUnauthorized(result);
+      return { ok: false, message: result.message };
+    }
+    return { ok: true, categories: (result.data && result.data.categories) || [] };
+  }
+
+  function uploadImage(file) {
+    if (!file) return Promise.resolve({ ok: false, message: "Choose an image first." });
+    var form = new FormData();
+    form.append("image", file);
+    var token = getToken();
+    return fetch(API_BASE + "/products/upload-image", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json",
+        ...(token ? { "X-CSRF-Token": token } : {}),
+      },
+      body: form,
+    })
+      .then(function (response) {
+        return response.json().then(function (payload) {
+          if (response.status < 200 || response.status >= 300) {
+            return { ok: false, message: (payload && payload.error) || "Upload failed." };
+          }
+          return { ok: true, path: payload.path, filename: payload.filename };
+        });
+      })
+      .catch(function () {
+        return { ok: false, message: "Cannot reach the server. Check Apache and MySQL." };
+      });
+  }
+
+  function getAnalytics(from, to) {
+    var query = [];
+    if (from) query.push("from=" + encodeURIComponent(from));
+    if (to) query.push("to=" + encodeURIComponent(to));
+    var result = api("GET", "/analytics" + (query.length ? "?" + query.join("&") : ""));
+    if (!result.ok) {
+      handleUnauthorized(result);
+      return null;
+    }
+    return (result.data && result.data.analytics) || null;
+  }
+
+  function permanentlyDeleteAccount(id) {
+    var result = api("DELETE", "/admin/employees/" + id + "/permanent");
+    if (!result.ok) {
+      handleUnauthorized(result);
+      return { ok: false, message: result.message };
+    }
+    return { ok: true, message: (result.data && result.data.message) || "Deleted." };
+  }
+
   /* -------------------------------- Exports ------------------------------- */
 
   function exportJSON() {
@@ -1837,6 +1946,14 @@
     activateStaffAccount: activateStaffAccount,
     getSession: getSession,
     roleHome: roleHome,
+
+    /* categories, uploads and analytics */
+    productCategories: productCategories,
+    saveCategory: saveCategory,
+    deleteCategory: deleteCategory,
+    uploadImage: uploadImage,
+    getAnalytics: getAnalytics,
+    permanentlyDeleteAccount: permanentlyDeleteAccount,
 
     /* lookups */
     getCurrentUser: getCurrentUser,

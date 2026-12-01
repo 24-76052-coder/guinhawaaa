@@ -30,14 +30,14 @@ $areaRoles = [
 $areaPages = [
     'admin' => [
         'index', 'products', 'inventory', 'stock-in', 'stock-out', 'suppliers',
-        'transactions', 'attendance', 'history', 'accounts', 'reports', 'settings',
+        'transactions', 'attendance', 'history', 'accounts', 'archived-staff', 'reports', 'settings',
     ],
     'inventory' => [
         'index', 'products', 'inventory', 'stock-in', 'stock-out', 'history',
         'attendance', 'settings',
     ],
     'cashier' => [
-        'index', 'products', 'transactions', 'attendance', 'settings',
+        'index', 'sacks', 'products', 'transactions', 'attendance', 'settings',
     ],
 ];
 

@@ -42,6 +42,8 @@
 
   var editingId = null;
   var imageTouched = false;
+  var uploadedImagePath = "";
+  var managedCategories = [];
   var session = Store.getSession();
   var canManage = !session || session.role !== "Cashier";
 
@@ -51,9 +53,12 @@
     return (Store.data.products || []).concat(Store.data.archivedProducts || []);
   }
 
-  /** Categories come from the catalog itself, never from a hardcoded list. */
+  /** Categories are managed in MySQL; the catalog is only a fallback. */
   function categoryOptions() {
     var set = {};
+    (managedCategories || []).forEach(function (category) {
+      if (category.name && category.active !== false) set[category.name] = true;
+    });
     allProducts().forEach(function (product) {
       if (product.category) set[product.category] = true;
     });
@@ -139,7 +144,7 @@
 
     if (!rows.length) {
       tbody.innerHTML = UI.emptyRow(
-        8,
+        9,
         "bi-box-seam",
         "No products match",
         "Adjust the search or filters, or add a new product to the catalog."
@@ -159,6 +164,9 @@
             '<span class="cell-sub">' + UI.escape(product.sku) + " &middot; " + UI.escape(product.unit) + "</span>" +
             "</div></div></td>" +
             "<td>" + UI.escape(product.category) + "</td>" +
+            "<td><span class=\"cell-sub\">" +
+            (product.receivedDate ? UI.escape(Store.formatDate(product.receivedDate)) : "&mdash;") +
+            "</span></td>" +
             '<td class="text-end text-tabular">' + Store.money(product.price) + "</td>" +
             '<td class="text-end text-tabular text-app-muted">' + Store.money(product.cost) + "</td>" +
             '<td data-sort-value="' + Number(product.qty) + '">' +
@@ -224,6 +232,135 @@
     if (input) input.checked = true;
   }
 
+  function updateImagePreview(source) {
+    var host = $("imagePreview");
+    if (!host) return;
+    host.innerHTML = source
+      ? '<img src="' + UI.escape(source) + '" alt="Product image preview">'
+      : '<i class="bi bi-image" aria-hidden="true"></i>';
+  }
+
+  function uploadSelectedImage() {
+    var input = $("productImageFile");
+    if (!input || !input.files || !input.files.length) {
+      UI.toast("Choose a PNG, JPG or WebP image first.", { type: "warning", title: "No image selected" });
+      return;
+    }
+    var file = input.files[0];
+    if (file.size > 2 * 1024 * 1024) {
+      UI.toast("Images must be 2 MB or smaller.", { type: "warning", title: "Image too large" });
+      return;
+    }
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      UI.toast("Only PNG, JPG and WebP images are allowed.", { type: "warning", title: "Invalid format" });
+      return;
+    }
+    var button = $("uploadImageBtn");
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Uploading…';
+    Store.uploadImage(file).then(function (result) {
+      button.disabled = false;
+      button.innerHTML = '<i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Upload image';
+      if (!result.ok) {
+        UI.toast(result.message, { type: "danger", title: "Upload failed" });
+        return;
+      }
+      uploadedImagePath = result.path;
+      selectImage(result.path);
+      updateImagePreview(result.path);
+      imageTouched = true;
+      UI.toast("Image uploaded. Save the product to apply it.", { title: "Upload complete" });
+    });
+  }
+
+  function applyCategories(saved, selected) {
+    managedCategories = saved.categories || [];
+    if ($("productCategory")) {
+      fillSelect($("productCategory"), categoryOptions(), selected || $("productCategory").value);
+    }
+    renderChips();
+    renderCategoryList();
+  }
+
+  function addNewCategory() {
+    var name = window.prompt("New category name:", "");
+    if (name === null) return;
+    saveNewCategory(name);
+  }
+
+  function saveNewCategory(name) {
+    name = String(name || "").trim();
+    if (!name) {
+      UI.toast("Enter a category name.", { type: "warning", title: "No name" });
+      return;
+    }
+    var saved = Store.saveCategory({ name: name });
+    if (!saved.ok) {
+      UI.toast(saved.message, { type: "danger", title: "Category not saved" });
+      return;
+    }
+    applyCategories(saved, name);
+    if ($("categoryName")) $("categoryName").value = "";
+    UI.toast("Category added.", { title: "Saved" });
+  }
+
+  function renderCategoryList() {
+    var host = $("categoryList");
+    if (!host) return;
+    if (!managedCategories.length) {
+      host.innerHTML = '<div class="alert-app mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i><div>No categories yet.</div></div>';
+      return;
+    }
+    host.innerHTML = managedCategories.map(function (category) {
+      var inUse = allProducts().some(function (product) {
+        return product.category === category.name;
+      });
+      return (
+        '<div class="list-group-item d-flex align-items-center gap-2">' +
+        '<span class="cell-strong flex-grow-1">' + UI.escape(category.name) + "</span>" +
+        (inUse ? '<span class="cell-sub">In use</span>' : "") +
+        '<button class="btn btn-icon" type="button" data-category-edit="' + Number(category.id) + '" title="Rename"><i class="bi bi-pencil"></i></button>' +
+        '<button class="btn btn-icon btn-icon--danger" type="button" data-category-delete="' + Number(category.id) + '" title="Delete"><i class="bi bi-trash3"></i></button>' +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function editCategory(id) {
+    var category = managedCategories.find(function (item) { return Number(item.id) === Number(id); });
+    if (!category) return;
+    var name = window.prompt("Rename category:", category.name);
+    if (name === null || name.trim() === category.name) return;
+    var saved = Store.saveCategory({ name: name.trim(), active: category.active }, id);
+    if (!saved.ok) {
+      UI.toast(saved.message, { type: "danger", title: "Category not saved" });
+      return;
+    }
+    applyCategories(saved, name.trim());
+    UI.toast("Category renamed.", { title: "Saved" });
+  }
+
+  function deleteCategory(id) {
+    var category = managedCategories.find(function (item) { return Number(item.id) === Number(id); });
+    if (!category) return;
+    UI.confirm({
+      title: "Delete category?",
+      message: "Remove " + category.name + " from the category list? Products using it must be moved first.",
+      confirmLabel: "Delete",
+      variant: "danger",
+      icon: "bi-trash3",
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      var saved = Store.deleteCategory(id);
+      if (!saved.ok) {
+        UI.toast(saved.message, { type: "danger", title: "Category not deleted" });
+        return;
+      }
+      applyCategories(saved);
+      UI.toast("Category deleted.", { title: "Deleted" });
+    });
+  }
+
   function syncUnitSteps() {
     var isKg = $("productUnit").value === "kg";
     ["productQty", "productMinStock"].forEach(function (id) {
@@ -243,6 +380,8 @@
   function openModal(productId) {
     editingId = productId || null;
     imageTouched = false;
+    uploadedImagePath = "";
+    if ($("productImageFile")) $("productImageFile").value = "";
     var form = $("productForm");
     form.reset();
     form.classList.remove("was-validated");
@@ -275,15 +414,20 @@
       $("productSupplier").value = product.supplierId || "";
       $("productStatus").value = product.status || "Active";
       $("productExpiry").value = product.expiry || "";
+      $("productReceived").value = product.receivedDate || "";
       $("productDescription").value = product.description || "";
-      selectImage(product.image || "generic.svg");
+      uploadedImagePath = product.image && /^\//.test(product.image) ? product.image : "";
+      selectImage(uploadedImagePath || "generic.svg");
+      updateImagePreview(uploadedImagePath || Store.productImage(product));
       imageTouched = true;
     } else {
       $("productModalTitle").textContent = "Add product";
       $("productQty").value = 0;
       $("qtyHelp").textContent = "Opening stock for this new product.";
       $("productStatus").value = "Active";
+      $("productReceived").value = "";
       selectImage("generic.svg");
+      updateImagePreview("/guinhawa_system/shared/assets/products/generic.svg");
     }
 
     syncUnitSteps();
@@ -346,9 +490,10 @@
       supplierId: $("productSupplier").value,
       status: $("productStatus").value,
       expiry: $("productExpiry").value || "",
+      receivedDate: $("productReceived").value || "",
       sellByWeight: isKg,
       description: $("productDescription").value.trim(),
-      image: chosen ? chosen.value : "generic.svg",
+      image: uploadedImagePath || (chosen ? chosen.value : "generic.svg"),
     };
   }
 
@@ -498,7 +643,38 @@
 
     $("imagePicker").addEventListener("change", function () {
       imageTouched = true;
+      var chosen = document.querySelector('#imagePicker input[name="productImage"]:checked');
+      if (chosen) {
+        uploadedImagePath = "";
+        updateImagePreview(Store.productImage({ image: chosen.value }));
+      }
     });
+
+    if ($("uploadImageBtn")) $("uploadImageBtn").addEventListener("click", uploadSelectedImage);
+    if ($("addCategoryBtn")) $("addCategoryBtn").addEventListener("click", addNewCategory);
+
+    if ($("categoryForm")) {
+      $("categoryForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        saveNewCategory($("categoryName").value);
+      });
+    }
+    if ($("categoryList")) {
+      $("categoryList").addEventListener("click", function (event) {
+        var edit = event.target.closest("[data-category-edit]");
+        if (edit) return editCategory(edit.getAttribute("data-category-edit"));
+        var del = event.target.closest("[data-category-delete]");
+        if (del) deleteCategory(del.getAttribute("data-category-delete"));
+      });
+    }
+    if ($("productImageFile")) {
+      $("productImageFile").addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (file && file.type && file.type.indexOf("image/") === 0) {
+          updateImagePreview(URL.createObjectURL(file));
+        }
+      });
+    }
 
     $("productsBody").addEventListener("click", function (event) {
       var editButton = event.target.closest("[data-edit]");
@@ -521,8 +697,10 @@
   /* ---------------------------------- Init -------------------------------- */
 
   function init() {
+    managedCategories = Store.productCategories() || [];
     buildImagePicker();
     renderAll();
+    renderCategoryList();
     bindEvents();
 
     if (!canManage) {

@@ -113,8 +113,8 @@ button {
 
   isolation: isolate;
   transition:
-    opacity 0.9s var(--ease),
-    visibility 0s linear 0.9s;
+    opacity 1s var(--ease),
+    visibility 0s linear 1s;
 }
 
 /* The intro overlay owns the screen until it hands off to the login card. */
@@ -135,13 +135,17 @@ body.intro-revealed .scene {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 0.9s var(--ease),
+    opacity 1s var(--ease),
     visibility 0s linear 0s;
 }
 
-body.intro-active .login-card,
-body.intro-revealed .login-card {
+body.intro-active .login-card {
   animation: none;
+}
+
+/* The card settles in as the overlay clears, instead of hard-fading with the scene. */
+body.intro-revealed .login-card {
+  animation: card-in 0.95s var(--ease) 0.25s both;
 }
 
 /* The intro logo flies onto this mark, so hide the static one until it lands. */
@@ -272,6 +276,13 @@ body.intro-landing .brand__mark {
   object-fit: contain;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
   animation: logo-in 1s var(--ease) 0.12s both;
+}
+
+/* The intro logo is transplanted here on landing, already in place. */
+.brand__mark .brand__logo--landed {
+  width: 110%;
+  height: 110%;
+  animation: none;
 }
 
 .brand__name {
@@ -964,11 +975,11 @@ body.intro-landing .brand__mark {
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translate3d(28px, 16px, 0) scale(0.985);
+    transform: scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: scale(1);
   }
 }
 
@@ -1405,7 +1416,7 @@ body.intro-play .intro__backdrop {
 
 .intro.is-landing .intro__backdrop {
   opacity: 0;
-  transition: opacity 0.75s ease;
+  transition: opacity 1.6s ease;
 }
 
 .intro.is-leaving {
@@ -1422,7 +1433,7 @@ body.intro-play .intro__backdrop {
   overflow: hidden;
   pointer-events: none;
   contain: layout style paint;
-  transition: opacity 0.6s ease;
+  transition: opacity 1.5s ease;
 }
 
 .intro.is-landing .intro__fx {
@@ -1564,20 +1575,40 @@ body.intro-play .intro__horizon {
   left: 50%;
   bottom: clamp(14px, 3vh, 26px);
   width: min(90vw, 1180px);
-  height: 1px;
+  height: 2px;
   transform: translateX(-50%);
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(52, 211, 153, 0.2) 14%,
-    rgba(190, 255, 220, 0.85) 50%,
-    rgba(52, 211, 153, 0.2) 86%,
+    rgba(52, 211, 153, 0.45) 12%,
+    rgba(230, 255, 240, 1) 50%,
+    rgba(52, 211, 153, 0.45) 88%,
     transparent 100%
   );
   box-shadow:
-    0 0 12px rgba(167, 243, 208, 0.65),
-    0 0 44px rgba(52, 211, 153, 0.4),
-    0 0 90px rgba(16, 185, 129, 0.22);
+    0 0 10px rgba(236, 255, 245, 0.95),
+    0 0 28px rgba(167, 243, 208, 0.8),
+    0 0 70px rgba(52, 211, 153, 0.55),
+    0 0 120px rgba(16, 185, 129, 0.3);
+}
+
+.intro__horizon-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  height: 2px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(236, 255, 245, 0.35) 24%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(236, 255, 245, 0.35) 76%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px rgba(220, 255, 235, 0.9);
 }
 
 .intro__horizon-line::before {
@@ -1749,165 +1780,6 @@ body.intro-play .intro__horizon {
   );
 }
 
-/* ---------------------------- Orbital trails ----------------------------- */
-
-.intro__trails {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.intro__trail {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--w, 560px);
-  height: var(--w, 560px);
-  transform: translate(-50%, -50%) rotate(var(--tilt, -16deg))
-    scaleY(var(--squash, 0.34));
-  opacity: 0;
-  backface-visibility: hidden;
-}
-
-.intro__trail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(110, 231, 183, 0.08);
-  border-radius: 50%;
-  box-shadow: inset 0 0 14px rgba(52, 211, 153, 0.12);
-}
-
-body.intro-play .intro__trail {
-  animation:
-    intro-trail-in 1.8s ease var(--delay, 1.1s) both,
-    intro-trail-breathe 11s ease-in-out calc(1.8s + var(--delay, 1.1s))
-      infinite;
-}
-
-.intro__trail-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  backface-visibility: hidden;
-  animation: intro-trail-spin var(--spin, 20s) linear infinite;
-}
-
-.intro__trail-ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    conic-gradient(
-      from 120deg,
-      transparent 0deg,
-      transparent 205deg,
-      rgba(110, 231, 183, 0.08) 246deg,
-      rgba(167, 243, 208, 0.72) 298deg,
-      rgba(232, 255, 238, 0.85) 316deg,
-      rgba(163, 230, 53, 0.42) 334deg,
-      transparent 360deg
-    ),
-    conic-gradient(
-      from 20deg,
-      transparent 0deg,
-      transparent 38deg,
-      rgba(253, 230, 138, 0.2) 74deg,
-      transparent 116deg,
-      transparent 360deg
-    );
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 2.4px)
-  );
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 2.4px)
-  );
-}
-
-.intro__trail-ring::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-top: -3.5px;
-  margin-left: -3.5px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(248, 255, 248, 1) 0%,
-    rgba(190, 255, 200, 0.85) 42%,
-    transparent 74%
-  );
-  box-shadow:
-    0 0 12px rgba(220, 255, 230, 0.95),
-    0 0 30px rgba(52, 211, 153, 0.65);
-  transform: scaleY(var(--flat, 2.9));
-}
-
-.intro__trail--one {
-  --w: clamp(300px, 54vw, 660px);
-  --tilt: -16deg;
-  --squash: 0.34;
-  --flat: 2.9;
-  --spin: 22s;
-  --delay: 1s;
-  --trail-o: 0.88;
-}
-
-.intro__trail--two {
-  --w: clamp(360px, 66vw, 780px);
-  --tilt: 12deg;
-  --squash: 0.26;
-  --flat: 3.85;
-  --spin: 31s;
-  --delay: 1.35s;
-  --trail-o: 0.72;
-}
-
-.intro__trail--two .intro__trail-ring {
-  animation-direction: reverse;
-}
-
-.intro__trail--three {
-  --w: clamp(240px, 42vw, 520px);
-  --tilt: -4deg;
-  --squash: 0.45;
-  --flat: 2.22;
-  --spin: 16s;
-  --delay: 1.2s;
-  --trail-o: 0.8;
-}
-
-.intro__trail--three .intro__trail-ring::before {
-  background:
-    conic-gradient(
-      from 80deg,
-      transparent 0deg,
-      transparent 186deg,
-      rgba(253, 230, 138, 0.08) 228deg,
-      rgba(253, 230, 138, 0.55) 284deg,
-      rgba(232, 255, 238, 0.7) 308deg,
-      rgba(110, 231, 183, 0.34) 332deg,
-      transparent 360deg
-    ),
-    conic-gradient(
-      from 200deg,
-      transparent 0deg,
-      transparent 50deg,
-      rgba(167, 243, 208, 0.18) 88deg,
-      transparent 130deg,
-      transparent 360deg
-    );
-}
-
 .intro__feathers {
   position: absolute;
   inset: 0;
@@ -1921,7 +1793,7 @@ body.intro-play .intro__trail {
   position: absolute;
   top: var(--top, -16vh);
   left: var(--x, 50%);
-  width: var(--size, 200px);
+  width: clamp(120px, 17vw, 210px);
   opacity: 0;
   transform: translate3d(-50%, 0, 0);
   pointer-events: none;
@@ -1929,163 +1801,48 @@ body.intro-play .intro__trail {
   will-change: transform, opacity;
 }
 
-/* Soft emerald bloom behind each feather, drawn as a gradient. */
+/* A soft light bloom travels with each feather. */
 .intro__feather::before {
   content: "";
   position: absolute;
-  inset: -22%;
+  inset: -32%;
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(220, 255, 230, 0.14) 0%,
-    rgba(110, 231, 183, 0.09) 34%,
-    rgba(52, 211, 153, 0) 68%
+    rgba(235, 255, 240, 0.24) 0%,
+    rgba(167, 243, 208, 0.12) 32%,
+    rgba(52, 211, 153, 0) 70%
   );
+  filter: blur(4px);
+  animation: intro-feather-glow 3.4s ease-in-out infinite alternate;
 }
 
-/* Fourteen feathers: near, mid, and far layers with staggered arrivals. */
-.intro__feather:nth-child(1) {
-  --x: 50%;
-  --top: -20vh;
-  --size: clamp(180px, 26vw, 360px);
-  --o: 1;
-  --delay: 0.05s;
-  --dur: 4.8s;
-  --bright: 1.06;
-  --edge: rgba(255, 239, 196, 0.5);
-  --glow: rgba(52, 211, 153, 0.34);
-}
-
-.intro__feather:nth-child(2) {
-  --x: 17%;
-  --top: -18vh;
-  --size: clamp(90px, 12vw, 155px);
-  --o: 0.78;
-  --delay: 0.18s;
-  --dur: 5.6s;
-  --blur: 0.35px;
-}
-
-.intro__feather:nth-child(3) {
-  --x: 82%;
-  --top: -22vh;
-  --size: clamp(100px, 13vw, 170px);
-  --o: 0.84;
-  --delay: 0.1s;
-  --dur: 5s;
-  --bright: 1.05;
-}
-
-.intro__feather:nth-child(4) {
-  --x: 68%;
-  --top: -14vh;
-  --size: clamp(76px, 10vw, 130px);
-  --o: 0.62;
-  --delay: 0.3s;
-  --dur: 5.9s;
-  --blur: 0.7px;
-}
-
-.intro__feather:nth-child(5) {
-  --x: 30%;
-  --top: -19vh;
-  --size: clamp(84px, 11vw, 145px);
-  --o: 0.7;
-  --delay: 0.22s;
-  --dur: 5.2s;
-  --blur: 0.3px;
-}
-
-.intro__feather:nth-child(6) {
-  --x: 90%;
-  --top: -16vh;
-  --size: clamp(70px, 9vw, 118px);
-  --o: 0.56;
-  --delay: 0.36s;
-  --dur: 6.1s;
-  --blur: 0.8px;
-}
-
-.intro__feather:nth-child(7) {
-  --x: 8%;
-  --top: -21vh;
-  --size: clamp(78px, 10vw, 135px);
-  --o: 0.64;
-  --delay: 0.28s;
-  --dur: 5.4s;
-  --blur: 0.4px;
-}
-
-.intro__feather:nth-child(8) {
-  --x: 44%;
-  --top: -10vh;
-  --size: clamp(60px, 8vw, 100px);
-  --o: 0.5;
-  --delay: 0.42s;
-  --dur: 6.2s;
-  --blur: 0.9px;
-}
-
-.intro__feather:nth-child(9) {
-  --x: 74%;
-  --top: -24vh;
-  --size: clamp(88px, 11vw, 150px);
-  --o: 0.74;
-  --delay: 0.15s;
-  --dur: 5.1s;
-  --blur: 0.2px;
-}
-
-.intro__feather:nth-child(10) {
-  --x: 24%;
-  --top: -13vh;
-  --size: clamp(66px, 8.5vw, 110px);
-  --o: 0.54;
-  --delay: 0.34s;
-  --dur: 5.8s;
-  --blur: 0.6px;
-}
-
-.intro__feather:nth-child(11) {
-  --x: 58%;
-  --top: -23vh;
-  --size: clamp(74px, 9.5vw, 125px);
-  --o: 0.6;
-  --delay: 0.12s;
-  --dur: 5.45s;
-  --blur: 0.5px;
-}
-
-.intro__feather:nth-child(12) {
-  --x: 14%;
-  --top: -11vh;
-  --size: clamp(58px, 7.5vw, 95px);
-  --o: 0.46;
-  --delay: 0.48s;
-  --dur: 6.3s;
-  --blur: 1px;
-}
-
-.intro__feather:nth-child(13) {
-  --x: 84%;
-  --top: -12vh;
-  --size: clamp(62px, 8vw, 102px);
-  --o: 0.52;
-  --delay: 0.4s;
-  --dur: 6s;
-  --blur: 0.8px;
-}
-
-.intro__feather:nth-child(14) {
-  --x: 38%;
-  --top: -17vh;
-  --size: clamp(70px, 9vw, 115px);
-  --o: 0.56;
-  --delay: 0.32s;
-  --dur: 5.7s;
-  --blur: 0.6px;
-}
+/* One size, one gentle zigzag; feathers enter on a continuous stagger. */
+.intro__feather:nth-child(1) { --x: 50%; --top: -20vh; --o: 1; --delay: 0.00s; --dur: 6.2s; }
+.intro__feather:nth-child(2) { --x: 17%; --top: -18vh; --o: 0.78; --delay: 0.30s; --dur: 5.4s; }
+.intro__feather:nth-child(3) { --x: 82%; --top: -22vh; --o: 0.84; --delay: 0.60s; --dur: 6.6s; }
+.intro__feather:nth-child(4) { --x: 68%; --top: -14vh; --o: 0.62; --delay: 0.90s; --dur: 5.0s; }
+.intro__feather:nth-child(5) { --x: 30%; --top: -19vh; --o: 0.7; --delay: 1.20s; --dur: 6.0s; }
+.intro__feather:nth-child(6) { --x: 90%; --top: -16vh; --o: 0.56; --delay: 1.50s; --dur: 5.2s; }
+.intro__feather:nth-child(7) { --x: 8%; --top: -21vh; --o: 0.64; --delay: 1.80s; --dur: 6.4s; }
+.intro__feather:nth-child(8) { --x: 44%; --top: -10vh; --o: 0.5; --delay: 2.10s; --dur: 4.8s; }
+.intro__feather:nth-child(9) { --x: 74%; --top: -24vh; --o: 0.74; --delay: 2.40s; --dur: 5.8s; }
+.intro__feather:nth-child(10) { --x: 24%; --top: -13vh; --o: 0.54; --delay: 2.70s; --dur: 5.6s; }
+.intro__feather:nth-child(11) { --x: 58%; --top: -23vh; --o: 0.6; --delay: 3.00s; --dur: 6.1s; }
+.intro__feather:nth-child(12) { --x: 14%; --top: -11vh; --o: 0.46; --delay: 3.30s; --dur: 5.0s; }
+.intro__feather:nth-child(13) { --x: 84%; --top: -12vh; --o: 0.52; --delay: 0.15s; --dur: 6.3s; }
+.intro__feather:nth-child(14) { --x: 38%; --top: -17vh; --o: 0.56; --delay: 0.45s; --dur: 5.5s; }
+.intro__feather:nth-child(15) { --x: 62%; --top: -25vh; --o: 0.5; --delay: 0.75s; --dur: 5.9s; }
+.intro__feather:nth-child(16) { --x: 10%; --top: -15vh; --o: 0.58; --delay: 1.05s; --dur: 6.5s; }
+.intro__feather:nth-child(17) { --x: 93%; --top: -20vh; --o: 0.44; --delay: 1.35s; --dur: 4.9s; }
+.intro__feather:nth-child(18) { --x: 35%; --top: -12vh; --o: 0.66; --delay: 1.65s; --dur: 5.7s; }
+.intro__feather:nth-child(19) { --x: 77%; --top: -18vh; --o: 0.52; --delay: 1.95s; --dur: 6.2s; }
+.intro__feather:nth-child(20) { --x: 20%; --top: -26vh; --o: 0.48; --delay: 2.25s; --dur: 5.3s; }
+.intro__feather:nth-child(21) { --x: 55%; --top: -14vh; --o: 0.7; --delay: 2.55s; --dur: 6.0s; }
+.intro__feather:nth-child(22) { --x: 88%; --top: -24vh; --o: 0.42; --delay: 2.85s; --dur: 5.1s; }
+.intro__feather:nth-child(23) { --x: 5%; --top: -17vh; --o: 0.54; --delay: 3.15s; --dur: 5.9s; }
+.intro__feather:nth-child(24) { --x: 46%; --top: -21vh; --o: 0.6; --delay: 3.45s; --dur: 6.4s; }
 
 .intro__feather-img {
   width: 100%;
@@ -2093,24 +1850,25 @@ body.intro-play .intro__trail {
   object-fit: contain;
   transform-origin: 50% 42%;
   backface-visibility: hidden;
+  filter: brightness(1.04) drop-shadow(0 0 12px rgba(190, 255, 220, 0.42));
 }
 
 /* One composited animation per feather: a fine-grained path combines the
    fall, horizontal sway, and rotation, so nothing re-rasterizes per frame. */
 body.intro-play .intro__feather {
   animation:
-    intro-feather-appear 0.65s ease var(--delay, 0s) both,
-    intro-feather-fall var(--dur, 5s) linear var(--delay, 0s) forwards;
+    intro-feather-appear 0.85s ease-out var(--delay, 0s) both,
+    intro-feather-fall calc(var(--dur, 6s) * 0.55) ease-in-out var(--delay, 0s) forwards;
 }
 
 body.intro-play .intro__feather:nth-child(odd) {
-  --sway: 18px;
-  --rot: 10deg;
+  --sway: 24px;
+  --rot: 9deg;
 }
 
 body.intro-play .intro__feather:nth-child(even) {
-  --sway: -14px;
-  --rot: 8deg;
+  --sway: -22px;
+  --rot: -8deg;
   scale: -1 1;
 }
 
@@ -2144,7 +1902,7 @@ body.intro-play .intro__feather:nth-child(even) {
   display: grid;
   place-items: center;
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  transition: opacity 1.4s ease;
 }
 
 .intro__logo-burst {
@@ -2209,7 +1967,7 @@ body.intro-play .intro__logo-burst {
 }
 
 body.intro-play .intro__logo-glow {
-  animation: intro-logo-glow 5.2s ease-in-out 0.75s infinite;
+  animation: intro-logo-glow 6.4s ease-in-out 0.75s infinite;
 }
 
 .intro__lens-flare {
@@ -2278,12 +2036,12 @@ body.intro-play .intro__lens-flare {
   opacity: 0;
   transform: scale(0.86);
   transform-origin: 50% 50%;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
   filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.32));
 }
 
 body.intro-play .intro__logo {
-  animation: intro-logo-in 1.3s var(--ease) 0.62s both;
+  animation: intro-logo-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
 }
 
 .intro__skip {
@@ -2367,11 +2125,16 @@ body.intro-play .intro__logo {
 @keyframes intro-logo-in {
   from {
     opacity: 0;
-    transform: scale(0.86);
+    transform: translateY(14px) scale(0.9);
+    filter: blur(8px) drop-shadow(0 0 8px rgba(34, 197, 94, 0));
+  }
+  60% {
+    opacity: 0.9;
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
+    filter: blur(0) drop-shadow(0 0 18px rgba(34, 197, 94, 0.32));
   }
 }
 
@@ -2515,34 +2278,20 @@ body.intro-play .intro__logo {
   }
 }
 
-@keyframes intro-trail-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: var(--trail-o, 0.7);
-  }
-}
-
-@keyframes intro-trail-breathe {
-  0%,
-  100% {
-    opacity: calc(var(--trail-o, 0.7) * 0.78);
-  }
-  50% {
-    opacity: var(--trail-o, 0.7);
-  }
-}
-
-@keyframes intro-trail-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes intro-skip-in {
   to {
     opacity: 1;
+  }
+}
+
+@keyframes intro-feather-glow {
+  from {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
   }
 }
 
@@ -2560,72 +2309,39 @@ body.intro-play .intro__logo {
     transform: translate3d(calc(-50% + var(--sway, 16px) * 0), 0vh, 0)
       rotate(calc(var(--rot, 9deg) * 0));
   }
-  6.25% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.556), 7.63vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.556));
-  }
   12.5% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.924), 15.25vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.924));
-  }
-  18.75% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.981), 22.88vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.981));
+    transform: translate3d(calc(-50% + var(--sway, 16px)), 15.25vh, 0)
+      rotate(var(--rot, 9deg));
   }
   25% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.707), 30.5vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.707));
-  }
-  31.25% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.195), 38.13vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.195));
-  }
-  37.5% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * -0.383), 45.75vh, 0)
-      rotate(calc(var(--rot, 9deg) * -0.383));
-  }
-  43.75% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * -0.831), 53.38vh, 0)
-      rotate(calc(var(--rot, 9deg) * -0.831));
-  }
-  50% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * -1), 61vh, 0)
+    transform: translate3d(calc(-50% - var(--sway, 16px)), 30.5vh, 0)
       rotate(calc(var(--rot, 9deg) * -1));
   }
-  56.25% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * -0.831), 68.63vh, 0)
-      rotate(calc(var(--rot, 9deg) * -0.831));
+  37.5% {
+    transform: translate3d(calc(-50% + var(--sway, 16px)), 45.75vh, 0)
+      rotate(var(--rot, 9deg));
+  }
+  50% {
+    transform: translate3d(calc(-50% - var(--sway, 16px)), 61vh, 0)
+      rotate(calc(var(--rot, 9deg) * -1));
   }
   62.5% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * -0.383), 76.25vh, 0)
-      rotate(calc(var(--rot, 9deg) * -0.383));
-  }
-  68.75% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.195), 83.88vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.195));
+    transform: translate3d(calc(-50% + var(--sway, 16px)), 76.25vh, 0)
+      rotate(var(--rot, 9deg));
   }
   75% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.707), 91.5vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.707));
-  }
-  81.25% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.981), 99.13vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.981));
+    transform: translate3d(calc(-50% - var(--sway, 16px)), 91.5vh, 0)
+      rotate(calc(var(--rot, 9deg) * -1));
   }
   87.5% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.924), 106.75vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.924));
-  }
-  93.75% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0.556), 114.38vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0.556));
+    transform: translate3d(calc(-50% + var(--sway, 16px)), 106.75vh, 0)
+      rotate(var(--rot, 9deg));
   }
   100% {
-    transform: translate3d(calc(-50% + var(--sway, 16px) * 0), 122vh, 0)
-      rotate(calc(var(--rot, 9deg) * 0));
+    transform: translate3d(calc(-50% - var(--sway, 16px)), 122vh, 0)
+      rotate(calc(var(--rot, 9deg) * -1));
   }
 }
-
 /* Reduced-motion / no-JS hand-off: show the login immediately. */
 html.no-intro .intro {
   display: none !important;
@@ -2646,62 +2362,6 @@ html.no-intro body.intro-active .login-card {
 }
 
 @media (max-width: 720px) {
-  .intro__feather:nth-child(1) {
-    --size: clamp(150px, 46vw, 240px);
-  }
-
-  .intro__feather:nth-child(2) {
-    --size: clamp(64px, 17vw, 105px);
-  }
-
-  .intro__feather:nth-child(3) {
-    --size: clamp(72px, 19vw, 120px);
-  }
-
-  .intro__feather:nth-child(4) {
-    --size: clamp(56px, 15vw, 92px);
-  }
-
-  .intro__feather:nth-child(5) {
-    --size: clamp(62px, 16vw, 100px);
-  }
-
-  .intro__feather:nth-child(6) {
-    --size: clamp(52px, 14vw, 86px);
-  }
-
-  .intro__feather:nth-child(7) {
-    --size: clamp(58px, 15vw, 96px);
-  }
-
-  .intro__feather:nth-child(8) {
-    --size: clamp(46px, 12vw, 76px);
-  }
-
-  .intro__feather:nth-child(9) {
-    --size: clamp(66px, 18vw, 112px);
-  }
-
-  .intro__feather:nth-child(10) {
-    --size: clamp(50px, 13vw, 82px);
-  }
-
-  .intro__feather:nth-child(11) {
-    --size: clamp(55px, 14.5vw, 90px);
-  }
-
-  .intro__feather:nth-child(12) {
-    --size: clamp(44px, 11vw, 72px);
-  }
-
-  .intro__feather:nth-child(13) {
-    --size: clamp(48px, 12.5vw, 78px);
-  }
-
-  .intro__feather:nth-child(14) {
-    --size: clamp(52px, 13.5vw, 84px);
-  }
-
   .intro__logo {
     width: clamp(226px, 63vw, 324px);
   }
@@ -2730,11 +2390,7 @@ html.no-intro body.intro-active .login-card {
 }
 
 @media (max-width: 400px) {
-  .intro__feather:nth-child(1) {
-    --size: clamp(132px, 42vw, 180px);
-  }
-
-  .intro__feather:nth-child(n + 13) {
+  .intro__feather:nth-child(n + 19) {
     display: none;
   }
 
@@ -3202,4 +2858,1080 @@ body.intro-revealed .login-story {
   body.intro-revealed .login-story {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   Cinematic egg-hatch intro
+   A layered SVG egg (shell halves, cracks, cavity light) opens to reveal the
+   untouched Guinhawa logo, then the brand lock-up, then hands off to login.
+   ========================================================================== */
+
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.85s ease,
+    visibility 0s linear 0.85s;
+}
+
+.intro__hatch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 4vh, 48px) 18px;
+  pointer-events: none;
+}
+
+.intro__hatch-egg {
+  position: relative;
+  width: clamp(216px, 24vw, 300px);
+  aspect-ratio: 3 / 4;
+  will-change: transform, opacity;
+}
+
+body.intro-play .intro__hatch-egg {
+  animation: hatch-egg-in 1.55s cubic-bezier(0.2, 0.78, 0.26, 1) 0.3s both;
+}
+
+/* Soft green halo and slow light rays behind the egg. */
+.intro__hatch-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 176%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.26) 0%,
+    rgba(16, 185, 129, 0.1) 38%,
+    rgba(16, 185, 129, 0.03) 56%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  animation: hatch-halo-in 2.6s ease 0.55s both;
+}
+
+.intro__hatch-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 12deg,
+    transparent 0 6%,
+    rgba(253, 230, 138, 0.1) 7.5%,
+    transparent 10%,
+    transparent 17%,
+    rgba(167, 243, 208, 0.09) 18.5%,
+    transparent 21%,
+    transparent 29%,
+    rgba(253, 230, 138, 0.07) 30.5%,
+    transparent 33%,
+    transparent 43%,
+    rgba(167, 243, 208, 0.08) 44.5%,
+    transparent 47%,
+    transparent 58%,
+    rgba(253, 230, 138, 0.08) 59.5%,
+    transparent 62%,
+    transparent 72%,
+    rgba(167, 243, 208, 0.07) 73.5%,
+    transparent 76%,
+    transparent 86%,
+    rgba(253, 230, 138, 0.06) 87.5%,
+    transparent 90%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.9) 0 18%,
+    rgba(0, 0, 0, 0.35) 42%,
+    transparent 68%
+  );
+  mask-image: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.9) 0 18%,
+    rgba(0, 0, 0, 0.35) 42%,
+    transparent 68%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation:
+    hatch-rays-in 3.2s ease 0.9s both,
+    hatch-rays-spin 58s linear 0.9s infinite;
+}
+
+.intro__hatch-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -7%;
+  width: 84%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.24) 48%,
+    transparent 72%
+  );
+  filter: blur(9px);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.6);
+  animation: hatch-shadow-in 1.9s ease 0.55s both;
+}
+
+/* The egg itself. The shell groups are clipped halves of one realistic egg. */
+.intro__hatch-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 76%;
+  will-change: transform;
+}
+
+body.intro-play .intro__hatch-visual {
+  animation: hatch-egg-shake 2.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1.95s both;
+}
+
+.intro__hatch-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* A slightly fuller egg reads more naturally than the raw 300x400 path. */
+  transform: scaleX(1.22);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.3));
+}
+
+.intro__hatch-shell {
+  transform-box: fill-box;
+  transform-origin: 50% 52%;
+  will-change: transform, opacity;
+}
+
+body.intro-play .intro__hatch-shell--top {
+  animation: hatch-shell-top 1.25s cubic-bezier(0.22, 0.68, 0.24, 1) 4.15s both;
+}
+
+body.intro-play .intro__hatch-shell--bottom {
+  animation: hatch-shell-bottom 1.2s cubic-bezier(0.22, 0.68, 0.24, 1) 4.15s both;
+}
+
+/* A full-shell cover keeps the closed egg seamless until the hatch begins. */
+.intro__hatch-seam-cover {
+  opacity: 1;
+}
+
+body.intro-play .intro__hatch-seam-cover {
+  animation: hatch-cover-out 0.2s ease 4.04s both;
+}
+
+.intro__hatch-edge {
+  opacity: 0;
+}
+
+body.intro-play .intro__hatch-edge {
+  animation: hatch-edge-in 0.45s ease 4.15s both;
+}
+
+/* Interior glow: hidden by the closed shell, released when it opens. */
+.intro__hatch-cavity-wrap {
+  opacity: 0;
+}
+
+body.intro-play .intro__hatch-cavity-wrap {
+  animation: hatch-cavity-in 2.9s ease 2.05s both;
+}
+
+.intro__hatch-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+body.intro-play .intro__hatch-core {
+  animation: hatch-core-glow 2.6s ease-in-out 2.2s infinite alternate;
+}
+
+/* Cracks draw themselves across the shell before it opens. */
+.intro__hatch-crack-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.intro__hatch-crack-line--aura {
+  stroke: rgba(52, 211, 153, 0.55);
+  stroke-width: 11;
+}
+
+.intro__hatch-crack-line--glow {
+  stroke: #ffe6a3;
+  stroke-width: 5.4;
+}
+
+.intro__hatch-crack-line--dark {
+  stroke: #6b5940;
+  stroke-width: 2.1;
+  opacity: 0.9;
+}
+
+body.intro-play .intro__hatch-crack-line {
+  animation: hatch-crack-draw 0.55s ease-out var(--crack-delay, 2.2s) both;
+}
+
+body.intro-play .intro__hatch-crack-line--glow {
+  animation:
+    hatch-crack-draw 0.55s ease-out var(--crack-delay, 2.2s) both,
+    hatch-crack-pulse 1.25s ease-in-out
+      calc(var(--crack-delay, 2.2s) + 0.55s) infinite alternate;
+}
+
+body.intro-play .intro__hatch-cracks {
+  animation: hatch-cracks-out 0.34s ease 4.12s both;
+}
+
+/* The original logo stays invisible until the shell has actually opened. */
+/* Below the shell on purpose: the egg physically hides the logo until it opens. */
+.intro__hatch-logo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.intro__hatch-logo img {
+  width: 82%;
+  height: auto;
+  opacity: 0;
+  transform: translateY(42px) scale(0.32);
+  filter: blur(12px) brightness(1.6);
+  will-change: transform, opacity, filter;
+}
+
+body.intro-play .intro__hatch-logo img {
+  animation: hatch-logo-rise 1.85s cubic-bezier(0.16, 0.84, 0.3, 1) 4.5s both;
+}
+
+.intro__hatch-logo-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 152%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 247, 214, 0.5) 0%,
+    rgba(253, 230, 138, 0.28) 22%,
+    rgba(52, 211, 153, 0.22) 42%,
+    transparent 68%
+  );
+  filter: blur(7px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.45);
+  animation: hatch-logo-glow 2.3s ease 4.45s both;
+}
+
+/* Light burst and shell fragments at the moment of hatching. */
+.intro__hatch-burst {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 4;
+  width: 158%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 245, 0.95) 0%,
+    rgba(255, 232, 160, 0.7) 17%,
+    rgba(167, 243, 208, 0.36) 36%,
+    rgba(52, 211, 153, 0.1) 54%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  will-change: transform, opacity;
+}
+
+body.intro-play .intro__hatch-burst {
+  animation: hatch-burst 1.55s ease-out 4.18s both;
+}
+
+.intro__hatch-shards {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.intro__hatch-shard {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: var(--size, 8px);
+  height: calc(var(--size, 8px) * 1.25);
+  margin-left: calc(var(--size, 8px) / -2);
+  margin-top: calc(var(--size, 8px) / -2);
+  background: linear-gradient(145deg, #fffdf7 0%, #eddfca 55%, #cbb598 100%);
+  clip-path: polygon(50% 0, 100% 42%, 74% 100%, 22% 88%, 0 35%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+body.intro-play .intro__hatch-shard {
+  animation: hatch-shard 1.25s cubic-bezier(0.17, 0.67, 0.3, 1)
+    calc(4.18s + var(--delay, 0s)) both;
+}
+
+/* Brand lock-up appears only after the logo has settled. */
+.intro__hatch-brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + clamp(120px, 17vh, 168px));
+  z-index: 4;
+  padding: 0 18px;
+  text-align: center;
+  opacity: 0;
+}
+
+body.intro-play .intro__hatch-brand {
+  animation: hatch-brand-in 1.2s cubic-bezier(0.2, 0.75, 0.2, 1) 5.55s both;
+}
+
+.intro__hatch-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 2.1vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.16em;
+  color: #f8fffb;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(52, 211, 153, 0.18);
+}
+
+.intro__hatch-rule {
+  display: block;
+  width: clamp(72px, 10vw, 112px);
+  height: 1px;
+  margin: 0.7rem auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 230, 138, 0.85) 50%,
+    transparent
+  );
+}
+
+.intro__hatch-tagline {
+  margin: 0;
+  font-size: clamp(0.58rem, 0.95vw, 0.72rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(253, 230, 138, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.intro__skip {
+  z-index: 7;
+}
+
+/* ---------------------------- Hatch keyframes ---------------------------- */
+
+@keyframes hatch-egg-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 46px, 0) scale(0.9);
+    filter: blur(9px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes hatch-egg-shake {
+  0%,
+  10% {
+    transform: translateX(0) rotate(0deg);
+  }
+  14% {
+    transform: translateX(-1.4px) rotate(-1.1deg);
+  }
+  18% {
+    transform: translateX(1.7px) rotate(1.2deg);
+  }
+  23% {
+    transform: translateX(-1.9px) rotate(-1.4deg);
+  }
+  28% {
+    transform: translateX(2.1px) rotate(1.5deg);
+  }
+  34% {
+    transform: translateX(-2.3px) rotate(-1.6deg);
+  }
+  40% {
+    transform: translateX(2.5px) rotate(1.7deg);
+  }
+  47% {
+    transform: translateX(-2.7px) rotate(-1.8deg);
+  }
+  54% {
+    transform: translateX(2.9px) rotate(1.9deg);
+  }
+  61% {
+    transform: translateX(-3px) rotate(-2deg);
+  }
+  68% {
+    transform: translateX(3.1px) rotate(2.1deg);
+  }
+  76% {
+    transform: translateX(-3.2px) rotate(-2.1deg);
+  }
+  84% {
+    transform: translateX(3.2px) rotate(2.1deg);
+  }
+  92% {
+    transform: translateX(-2.6px) rotate(-1.7deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes hatch-halo-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes hatch-rays-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes hatch-rays-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes hatch-shadow-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.6);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes hatch-shell-top {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  7% {
+    transform: translate(1px, -5px) rotate(-0.7deg);
+    opacity: 1;
+  }
+  32% {
+    transform: translate(24px, -58px) rotate(9deg);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(72px, -140px) rotate(20deg);
+    opacity: 0.92;
+  }
+  72% {
+    transform: translate(104px, -196px) rotate(28deg);
+    opacity: 0.45;
+  }
+  82% {
+    transform: translate(126px, -232px) rotate(34deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(150px, -272px) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-shell-bottom {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  20% {
+    transform: translate(-2px, 5px) rotate(-0.8deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-16px, 27px) rotate(-4.5deg);
+    opacity: 0.9;
+  }
+  78% {
+    transform: translate(-34px, 58px) rotate(-9deg);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-48px, 84px) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-edge-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hatch-cover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-cavity-in {
+  0% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.35;
+  }
+  58% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-core-glow {
+  from {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes hatch-crack-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes hatch-crack-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hatch-cracks-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-logo-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.32);
+    filter: blur(12px) brightness(1.6);
+  }
+  42% {
+    opacity: 0.95;
+    filter: blur(0) brightness(1.14);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-16px) scale(0.94);
+    filter: blur(0) brightness(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-64px) scale(1);
+    filter: blur(0) brightness(1);
+  }
+}
+
+@keyframes hatch-logo-glow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes hatch-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  12% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  42% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+
+@keyframes hatch-shard {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 40px), var(--dy, 30px))
+      rotate(var(--rot, 120deg)) scale(0.85);
+  }
+}
+
+@keyframes hatch-brand-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ------------------------- Hatch responsiveness -------------------------- */
+
+@media (max-width: 720px) {
+  .intro__hatch-egg {
+    width: clamp(192px, 54vw, 250px);
+  }
+
+  .intro__hatch-brand {
+    top: calc(50% + clamp(112px, 16vh, 150px));
+  }
+
+  .intro__hatch-name {
+    font-size: clamp(0.9rem, 3.4vw, 1.2rem);
+    letter-spacing: 0.13em;
+  }
+
+  .intro__hatch-tagline {
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+  }
+}
+
+@media (max-width: 400px) {
+  .intro__hatch-egg {
+    width: clamp(176px, 62vw, 218px);
+  }
+
+  .intro__hatch-name {
+    font-size: 0.88rem;
+    letter-spacing: 0.1em;
+  }
+
+  .intro__hatch-tagline {
+    font-size: 0.54rem;
+    letter-spacing: 0.18em;
+  }
+
+  .intro__hatch-shard:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) {
+  .intro__hatch-egg {
+    width: clamp(150px, 34vh, 205px);
+  }
+
+  .intro__hatch-brand {
+    top: calc(50% + 96px);
+  }
+
+  .intro__hatch-name {
+    font-size: 0.92rem;
+  }
+
+  .intro__hatch-rule {
+    margin: 0.45rem auto;
+  }
+
+  .intro__hatch-tagline {
+    font-size: 0.54rem;
+  }
+}
+
+/* ==========================================================================
+   React cinematic egg-hatch intro (photo-real egg.jpg)
+   ========================================================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.intro__react-root {
+  position: absolute;
+  inset: 0;
+}
+
+.egg-react {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.egg-react__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.egg-react__halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(360px, 42vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.22) 0%,
+    rgba(16, 185, 129, 0.09) 38%,
+    rgba(16, 185, 129, 0.02) 58%,
+    transparent 72%
+  );
+  filter: blur(8px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.egg-react__rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(520px, 60vw, 760px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 12deg,
+    transparent 0 6%,
+    rgba(253, 230, 138, 0.08) 7.5%,
+    transparent 10%,
+    transparent 17%,
+    rgba(167, 243, 208, 0.07) 18.5%,
+    transparent 21%,
+    transparent 29%,
+    rgba(253, 230, 138, 0.06) 30.5%,
+    transparent 33%,
+    transparent 43%,
+    rgba(167, 243, 208, 0.07) 44.5%,
+    transparent 47%,
+    transparent 58%,
+    rgba(253, 230, 138, 0.06) 59.5%,
+    transparent 62%,
+    transparent 72%,
+    rgba(167, 243, 208, 0.06) 73.5%,
+    transparent 76%,
+    transparent 86%,
+    rgba(253, 230, 138, 0.05) 87.5%,
+    transparent 90%
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0 18%, rgba(0,0,0,0.3) 42%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0 18%, rgba(0,0,0,0.3) 42%, transparent 68%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.egg-react__shadow {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(150px, 17vw, 208px));
+  width: clamp(180px, 21vw, 260px);
+  height: 34px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.2) 48%,
+    transparent 72%
+  );
+  filter: blur(9px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.egg-react__float {
+  position: relative;
+  width: clamp(216px, 24vw, 300px);
+  aspect-ratio: 3 / 4;
+  z-index: 2;
+  will-change: transform, opacity, filter;
+}
+
+.egg-react__shake,
+.egg-react__stage {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.egg-react__logo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.egg-react__logo img {
+  position: relative;
+  z-index: 2;
+  width: 250%;
+  height: auto;
+  filter: drop-shadow(0 0 24px rgba(52, 211, 153, 0.35));
+}
+
+.egg-react__logo-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 247, 214, 0.48) 0%,
+    rgba(253, 230, 138, 0.26) 22%,
+    rgba(52, 211, 153, 0.2) 42%,
+    transparent 68%
+  );
+  filter: blur(7px);
+  opacity: 0.75;
+}
+
+.egg-react__visual {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.egg-react__cavity {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: url(#egg-react-full-clip);
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(120, 92, 42, 0.92) 0%,
+    rgba(60, 44, 18, 0.95) 32%,
+    rgba(18, 14, 6, 0.98) 68%,
+    rgba(8, 6, 3, 1) 100%
+  );
+  box-shadow: inset 0 0 44px rgba(0, 0, 0, 0.95);
+}
+
+.egg-react__cavity-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,255,245,0.9), rgba(253,230,138,0.28) 42%, transparent 72%);
+  filter: blur(6px);
+}
+
+.egg-react__photo {
+  position: absolute;
+  inset: 0;
+  background-image: url('/guinhawa_system/assets/images/egg-cutout.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  will-change: transform, opacity;
+}
+
+.egg-react__photo--bottom { z-index: 2; }
+.egg-react__photo--top { z-index: 2; }
+.egg-react__photo--cover { z-index: 3; }
+
+.egg-react__shade {
+  position: absolute;
+  inset: 0;
+  clip-path: url(#egg-react-egg-clip);
+  background:
+    radial-gradient(ellipse at 30% 17%, rgba(255,255,255,0.22) 0%, transparent 44%),
+    linear-gradient(105deg, transparent 52%, rgba(70,48,24,0.1) 100%),
+    linear-gradient(to bottom, rgba(110,80,45,0.1), transparent 18%, transparent 72%, rgba(60,40,20,0.14));
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.egg-react__burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: 158%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 245, 0.95) 0%,
+    rgba(255, 232, 160, 0.68) 17%,
+    rgba(167, 243, 208, 0.34) 36%,
+    rgba(52, 211, 153, 0.1) 54%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.egg-react__shards {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.egg-react__shard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-image: url('/guinhawa_system/assets/images/egg-cutout.png');
+  background-repeat: no-repeat;
+  background-size: 800% 1100%;
+  clip-path: polygon(50% 0, 100% 42%, 74% 100%, 22% 88%, 0 35%);
+  opacity: 0;
+}
+
+.intro__react-brand {
+  z-index: 6;
+}
+
+.intro__react-root .intro__skip {
+  z-index: 20;
+  border: 0;
+  box-shadow: none;
+  background: rgba(3, 32, 23, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  letter-spacing: 0.14em;
+}
+
+.intro__react-root .intro__skip:hover {
+  border: 0;
+  box-shadow: none;
+  background: rgba(6, 60, 42, 0.78);
+}
+
+.intro__react-root .intro__skip:focus-visible {
+  outline: 2px solid rgba(167, 243, 208, 0.9);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .egg-react__float { width: clamp(192px, 54vw, 250px); }
+  .egg-react__halo { width: clamp(300px, 72vw, 420px); }
+  .egg-react__rays { width: clamp(420px, 96vw, 620px); }
+  .egg-react__shadow { top: calc(50% + clamp(130px, 18vh, 176px)); }
+}
+
+@media (max-width: 400px) {
+  .egg-react__float { width: clamp(176px, 62vw, 218px); }
+  .egg-react__shadow { top: calc(50% + 124px); }
+}
+
+@media (max-height: 560px) {
+  .egg-react__float { width: clamp(150px, 34vh, 205px); }
+  .egg-react__shadow { top: calc(50% + 112px); }
 }

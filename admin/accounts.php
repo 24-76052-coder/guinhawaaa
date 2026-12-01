@@ -36,6 +36,9 @@
           </p>
         </div>
         <div class="page-actions">
+          <a class="btn btn-outline-app" href="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('admin/archived-staff.php')) ?>">
+            <i class="bi bi-archive" aria-hidden="true"></i> Archived staff
+          </a>
           <button class="btn btn-outline-app" type="button" id="exportAccounts">
             <i class="bi bi-download" aria-hidden="true"></i> Export CSV
           </button>
@@ -408,9 +411,9 @@
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/sweetalert2/sweetalert2.all.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/accounts.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

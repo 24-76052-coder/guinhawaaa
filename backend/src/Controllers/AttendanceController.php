@@ -27,8 +27,8 @@ final class AttendanceController
         );
         if (!$existing) {
             Database::execute(
-                "INSERT INTO " . Schema::t('attendance') . " (employee_code, employee_name, work_date, clock_in, hours, status)
-                 VALUES (?, ?, CURDATE(), CURTIME(), 0, IF(CURTIME() > '08:00:00', 'Late', 'Present'))",
+                "INSERT INTO " . Schema::t('attendance') . " (employee_code, employee_name, work_date, clock_in, clock_in_at, hours, status)
+                 VALUES (?, ?, CURDATE(), CURTIME(), NOW(), 0, IF(CURTIME() > '08:00:00', 'Late', 'Present'))",
                 [$code, $name],
             );
             Auth::businessAudit('Attendance Clock In', "{$name} ({$code}) clocked in", $actor);
@@ -52,10 +52,14 @@ final class AttendanceController
         }
 
         if (!$row['clock_out']) {
-            $minutes = max(0, (int) round((time() - strtotime(date('Y-m-d') . ' ' . $row['clock_in'])) / 60));
+            $inAt = $row['clock_in_at'] ?: (date('Y-m-d') . ' ' . $row['clock_in']);
+            $minutes = max(0, (int) round((time() - strtotime((string) $inAt)) / 60));
+            // One hour unpaid break, matching the admin manual entry and UI.
+            $minutes = max(0, $minutes - 60);
             $hours = round($minutes / 60, 1);
             Database::execute(
-                'UPDATE ' . Schema::t('attendance') . ' SET clock_out = CURTIME(), hours = ? WHERE id = ?',
+                'UPDATE ' . Schema::t('attendance') . '
+                 SET clock_out = CURTIME(), clock_out_at = NOW(), hours = ? WHERE id = ?',
                 [$hours, (int) $row['id']],
             );
             Auth::businessAudit('Attendance Clock Out', "{$row['employee_name']} ({$code}) clocked out", $actor);
@@ -131,17 +135,20 @@ final class AttendanceController
             }
         }
 
+        $inAt = $timeIn ? $date . ' ' . $timeIn : null;
+        $outAt = $timeOut ? $date . ' ' . $timeOut : null;
+
         if ($existing) {
             Database::execute(
-                'UPDATE ' . Schema::t('attendance') . ' SET employee_name = ?, clock_in = ?, clock_out = ?, hours = ?, status = ?, note = ?
+                'UPDATE ' . Schema::t('attendance') . ' SET employee_name = ?, clock_in = ?, clock_in_at = ?, clock_out = ?, clock_out_at = ?, hours = ?, status = ?, note = ?
                  WHERE id = ?',
-                [$name, $timeIn, $timeOut, $hours, $status, $note, (int) $existing['id']],
+                [$name, $timeIn, $inAt, $timeOut, $outAt, $hours, $status, $note, (int) $existing['id']],
             );
         } else {
             Database::execute(
-                'INSERT INTO ' . Schema::t('attendance') . ' (employee_code, employee_name, work_date, clock_in, clock_out, hours, status, note)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [$code, $name, $date, $timeIn, $timeOut, $hours, $status, $note],
+                'INSERT INTO ' . Schema::t('attendance') . ' (employee_code, employee_name, work_date, clock_in, clock_in_at, clock_out, clock_out_at, hours, status, note)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$code, $name, $date, $timeIn, $inAt, $timeOut, $outAt, $hours, $status, $note],
             );
         }
 

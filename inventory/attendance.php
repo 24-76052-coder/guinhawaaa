@@ -79,11 +79,11 @@
               <i class="bi bi-search" aria-hidden="true"></i>
               <input class="form-control" type="search" id="attendanceSearch" placeholder="Search staff member or role" aria-label="Search attendance">
             </div>
+            <select class="form-select" id="attendanceEmployee" aria-label="Filter by employee" style="max-width:190px"><option value="">All employees</option></select>
             <select class="form-select" id="attendanceFilter" aria-label="Filter by attendance status" style="max-width:170px">
               <option value="">All statuses</option>
               <option value="Present">Present</option>
               <option value="Late">Late</option>
-              <option value="Half Day">Half Day</option>
               <option value="On Leave">On Leave</option>
               <option value="Absent">Absent</option>
               <option value="Not recorded">Not recorded</option>
@@ -121,7 +121,7 @@
           </div>
           <div class="table-foot">
             <span id="attendanceFoot">Showing 0 of 0 staff</span>
-            <span class="text-app-muted">Times are recorded in local time</span>
+            <span class="text-app-muted">Times are recorded in Asia/Manila time</span>
           </div>
         </div>
       </section>
@@ -158,7 +158,6 @@
                 <select class="form-select" id="attendanceStatusInput">
                   <option value="Present">Present</option>
                   <option value="Late">Late</option>
-                  <option value="Half Day">Half Day</option>
                   <option value="On Leave">On Leave</option>
                   <option value="Absent">Absent</option>
                 </select>
@@ -196,9 +195,9 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/attendance.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

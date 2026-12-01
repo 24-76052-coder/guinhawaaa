@@ -225,17 +225,19 @@
       Store.money(Store.retailValue()) +
       " if sold at retail</span>";
 
-    var low = Store.lowStockProducts();
-    var outCount = low.filter(function (p) {
-      return p.qty <= 0;
-    }).length;
-    $("statLow").textContent = Store.number(low.length);
-    $("metaLow").innerHTML =
-      '<span class="text-app-muted">' +
-      outCount +
-      " out of stock &middot; " +
-      (low.length - outCount) +
-      " running low</span>";
+    if ($("statLow")) {
+      var low = Store.lowStockProducts();
+      var outCount = low.filter(function (p) {
+        return p.qty <= 0;
+      }).length;
+      $("statLow").textContent = Store.number(low.length);
+      $("metaLow").innerHTML =
+        '<span class="text-app-muted">' +
+        outCount +
+        " out of stock &middot; " +
+        (low.length - outCount) +
+        " running low</span>";
+    }
 
     var today = Store.todaySales();
     var yesterday = Store.salesTotalBetween(

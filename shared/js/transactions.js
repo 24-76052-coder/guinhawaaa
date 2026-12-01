@@ -328,7 +328,6 @@
     $("saleDiscount").value = 0;
     $("saleCustomer").value = "Walk-in Customer";
     $("salePayment").value = "Cash";
-    $("saleOrderType").value = "Walk-in";
     $("saleNotes").value = "";
     $("saleError").classList.add("d-none");
 
@@ -365,7 +364,6 @@
     var payment = $("salePayment").value;
     var result = Store.addTransaction({
       customer: $("saleCustomer").value.trim() || "Walk-in Customer",
-      orderType: $("saleOrderType").value,
       cashierId: $("saleCashier").value,
       payment: payment,
       discount: Math.max(0, Number($("saleDiscount").value) || 0),
@@ -400,46 +398,80 @@
 
   /* ------------------------------- Detail view ---------------------------- */
 
-  function receiptHTML(txn) {
+  function receiptRow(label, value, className) {
+    return (
+      '<div class="receipt__row' +
+      (className ? " " + className : "") +
+      '"><span>' +
+      label +
+      "</span><span>" +
+      value +
+      "</span></div>"
+    );
+  }
+
+  function receiptBody(txn) {
     var settings = Store.data.settings;
-    var lines = txn.items
+    var items = (txn.items || [])
       .map(function (item) {
         return (
-          '<div class="receipt__row mb-1">' +
-          "<span>" + UI.escape(item.name) + " <span class=\"text-app-muted\">&times;" + Store.number(item.qty) + " " + UI.escape(item.unit || "") + "</span></span>" +
-          "<span>" + Store.money(item.qty * item.price) + "</span>" +
+          '<div class="receipt__item">' +
+          '<div class="receipt__item-name">' +
+          UI.escape(item.name) +
+          "</div>" +
+          receiptRow(
+            Store.number(item.qty) +
+              " " +
+              UI.escape(Store.unitLabel(item.unit || "", item.qty)) +
+              " &times; " +
+              Store.money(item.price),
+            Store.money(item.qty * item.price)
+          ) +
           "</div>"
         );
       })
       .join("");
+    var cash = txn.payment === "Cash" && Number(txn.amountTendered) > 0;
 
     return (
       '<div class="receipt">' +
-      '<div class="text-center mb-2">' +
-      '<div class="fw-650" style="font-size:.92rem">' + UI.escape(settings.businessName) + "</div>" +
-      '<div class="text-app-muted" style="font-size:.8rem">' + UI.escape(settings.address) + "</div>" +
-      '<div class="text-app-muted" style="font-size:.8rem">' + UI.escape(settings.phone) + "</div>" +
-      "</div>" +
+      '<div class="receipt__brand">' +
+      '<img src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="" width="52" height="52">' +
+      "<div><strong>GUINHAWA POULTRY SUPPLY</strong>" +
+      "<span>" +
+      UI.escape(settings.address || "") +
+      "</span><span>" +
+      UI.escape(settings.phone || "") +
+      "</span></div></div>" +
+      '<div class="receipt__title">SALES RECEIPT</div>' +
       '<div class="receipt__divider"></div>' +
-      '<div class="receipt__row"><span>Invoice</span><span>' + UI.escape(txn.invoice) + "</span></div>" +
-      '<div class="receipt__row"><span>Date</span><span>' + Store.formatDateTime(txn.date) + "</span></div>" +
-      '<div class="receipt__row"><span>Customer</span><span>' + UI.escape(txn.customer) + "</span></div>" +
-      '<div class="receipt__row"><span>Order type</span><span>' + UI.escape(txn.orderType || "Walk-in") + "</span></div>" +
-      '<div class="receipt__row"><span>Cashier</span><span>' + UI.escape(txn.cashier) + "</span></div>" +
-      '<div class="receipt__row"><span>Payment</span><span>' + UI.escape(txn.payment) + "</span></div>" +
+      receiptRow("Transaction no.", UI.escape(txn.invoice)) +
+      receiptRow("Date &amp; time", UI.escape(Store.formatDateTime(txn.date))) +
+      receiptRow("Cashier", UI.escape(txn.cashier || "-")) +
+      receiptRow("Customer", UI.escape(txn.customer || "Walk-in Customer")) +
+      receiptRow("Order type", UI.escape(txn.orderType || "Walk-in")) +
       '<div class="receipt__divider"></div>' +
-      lines +
+      '<div class="receipt__head"><span>ITEM / QTY &times; PRICE</span><span>AMOUNT</span></div>' +
+      items +
       '<div class="receipt__divider"></div>' +
-      '<div class="receipt__row"><span>Subtotal</span><span>' + Store.money(txn.subtotal) + "</span></div>" +
-      '<div class="receipt__row"><span>Discount</span><span>&minus;' + Store.money(txn.discount) + "</span></div>" +
-      '<div class="receipt__row fw-650"><span>Total</span><span>' + Store.money(txn.total) + "</span></div>" +
+      receiptRow("Subtotal", Store.money(txn.subtotal)) +
+      (Number(txn.discount) > 0 ? receiptRow("Discount", "&minus;" + Store.money(txn.discount)) : "") +
+      receiptRow("Payment method", UI.escape(txn.payment || "Cash")) +
+      receiptRow("TOTAL AMOUNT", Store.money(txn.total), "receipt__row--total") +
+      (cash
+        ? '<div class="receipt__divider"></div>' +
+          receiptRow("Amount received", Store.money(txn.amountTendered)) +
+          receiptRow("Change", Store.money(txn.changeDue))
+        : "") +
       '<div class="receipt__divider"></div>' +
-      '<div class="text-center text-app-muted" style="font-size:.8rem">' +
-      UI.escape(settings.receiptFooter || "Thank you!") +
-      "<br><span style=\"font-size:.8rem\">Sales receipt &middot; no tax computation</span>" +
-      "</div>" +
-      "</div>" +
-      (txn.notes ? '<div class="alert-app mt-3"><i class="bi bi-sticky" aria-hidden="true"></i><div>' + UI.escape(txn.notes) + "</div></div>" : "")
+      '<div class="receipt__foot">' +
+      UI.escape(settings.receiptFooter || "Thank you for your business!") +
+      "<br>Sales receipt &middot; no tax computation</div></div>" +
+      (txn.notes
+        ? '<div class="alert-app mt-3"><i class="bi bi-sticky" aria-hidden="true"></i><div>' +
+          UI.escape(txn.notes) +
+          "</div></div>"
+        : "")
     );
   }
 
@@ -452,7 +484,9 @@
 
     $("txnDetailTitle").textContent = txn.invoice;
     $("txnDetailSub").innerHTML =
-      Store.formatDateTime(txn.date) + " &middot; " + UI.statusBadge(txn.status, STATUS_VARIANTS[txn.status] || "neutral");
+      Store.formatDateTime(txn.date) +
+      " &middot; " +
+      UI.statusBadge(txn.status, STATUS_VARIANTS[txn.status] || "neutral");
     $("txnDetailBody").innerHTML = receiptHTML(txn);
 
     var actions = $("txnDetailActions");
@@ -462,7 +496,11 @@
         '<button type="button" class="btn btn-brand" data-mark="Completed"><i class="bi bi-check2-circle" aria-hidden="true"></i> Mark completed</button>';
     } else if (txn.status === "Completed") {
       actions.innerHTML =
+        '<button type="button" class="btn btn-outline-app" data-print-receipt><i class="bi bi-printer" aria-hidden="true"></i> Print receipt</button> ' +
         '<button type="button" class="btn btn-danger-soft" data-mark="Refunded"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Refund</button>';
+    } else if (txn.status === "Refunded") {
+      actions.innerHTML =
+        '<button type="button" class="btn btn-outline-app" data-print-receipt><i class="bi bi-printer" aria-hidden="true"></i> Print receipt</button>';
     }
 
     bootstrap.Modal.getOrCreateInstance($("txnDetailModal")).show();
@@ -498,51 +536,49 @@
     });
   }
 
+  function receiptHTML(txn) {
+    return receiptBody(txn);
+  }
+
   function printReceipt() {
     var txn = Store.data.transactions.find(function (item) {
       return item.id === detailId;
     });
     if (!txn) return;
-    var settings = Store.data.settings;
-    var rows = txn.items
-      .map(function (item) {
-        return (
-          "<tr><td>" + UI.escape(item.name) + " x" + Store.number(item.qty) + " " + UI.escape(item.unit || "") + "</td><td style=\"text-align:right\">" +
-          Store.money(item.qty * item.price) + "</td></tr>"
-        );
-      })
-      .join("");
-
-    var win = window.open("", "_blank", "width=460,height=680");
+    var win = window.open("", "_blank", "width=420,height=720");
     if (!win) {
       UI.toast("Allow pop-ups to print the receipt.", { type: "warning" });
       return;
     }
+    var style =
+      "@page{size:80mm auto;margin:0}" +
+      "*{box-sizing:border-box}" +
+      "body{font-family:'Courier New',Consolas,monospace;font-size:12px;line-height:1.4;color:#111;margin:0 auto;padding:6mm;width:80mm;background:#fff}" +
+      ".receipt{width:100%}" +
+      ".receipt__brand{display:flex;align-items:center;gap:8px;text-align:left}" +
+      ".receipt__brand img{width:44px;height:44px;object-fit:contain}" +
+      ".receipt__brand strong{display:block;font-size:13px;letter-spacing:.4px}" +
+      ".receipt__brand span{display:block;font-size:9px;color:#444}" +
+      ".receipt__title{text-align:center;font-weight:700;letter-spacing:1px;margin:6px 0}" +
+      ".receipt__divider{border-top:1px dashed #555;margin:6px 0}" +
+      ".receipt__row{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:2px 0}" +
+      ".receipt__row span:last-child{text-align:right;white-space:nowrap}" +
+      ".receipt__head{display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-bottom:1px solid #999;padding-bottom:3px}" +
+      ".receipt__item{margin:4px 0}" +
+      ".receipt__item-name{font-size:11px;font-weight:600}" +
+      ".receipt__foot{text-align:center;font-size:10px;margin-top:8px}";
     win.document.write(
-      "<!DOCTYPE html><html><head><title>" + UI.escape(txn.invoice) + "</title><style>" +
-      "body{font-family:Consolas,monospace;font-size:12px;color:#111;padding:18px;max-width:340px;margin:0 auto}" +
-      "h1{font-size:14px;text-align:center;margin:0 0 2px}p{margin:2px 0;text-align:center;font-size:10px}" +
-      "hr{border:0;border-top:1px dashed #999;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:11px}" +
-      "td{padding:2px 0;vertical-align:top}.row{display:flex;justify-content:space-between;font-size:11px}" +
-      ".total{font-weight:700;font-size:13px}.foot{text-align:center;font-size:10px;color:#555;margin-top:10px}" +
-      "</style></head><body>" +
-      "<h1>" + UI.escape(settings.businessName) + "</h1>" +
-      "<p>" + UI.escape(settings.address) + "</p><p>" + UI.escape(settings.phone) + "</p><hr>" +
-      "<div class='row'><span>Invoice</span><span>" + UI.escape(txn.invoice) + "</span></div>" +
-      "<div class='row'><span>Date</span><span>" + Store.formatDateTime(txn.date) + "</span></div>" +
-      "<div class='row'><span>Customer</span><span>" + UI.escape(txn.customer) + "</span></div>" +
-      "<div class='row'><span>Cashier</span><span>" + UI.escape(txn.cashier) + "</span></div>" +
-      "<div class='row'><span>Payment</span><span>" + UI.escape(txn.payment) + "</span></div><hr>" +
-      "<table>" + rows + "</table><hr>" +
-      "<div class='row'><span>Subtotal</span><span>" + Store.money(txn.subtotal) + "</span></div>" +
-      "<div class='row'><span>Discount</span><span>-" + Store.money(txn.discount) + "</span></div>" +
-      "<div class='row total'><span>Total</span><span>" + Store.money(txn.total) + "</span></div><hr>" +
-      "<p class='foot'>" + UI.escape(settings.receiptFooter || "Thank you!") + "<br>Sales receipt</p>" +
-      "</body></html>"
+      "<!DOCTYPE html><html><head><meta charset='utf-8'><title>" +
+        UI.escape(txn.invoice) +
+        "</title><style>" +
+        style +
+        "</style></head><body>" +
+        receiptBody(txn) +
+        "<script>window.addEventListener('load',function(){window.focus();window.print()});<\/script>" +
+        "</body></html>"
     );
     win.document.close();
     win.focus();
-    win.print();
   }
 
   /* --------------------------------- Export ------------------------------- */
@@ -630,6 +666,7 @@
     $("txnDetailActions").addEventListener("click", function (event) {
       var button = event.target.closest("[data-mark]");
       if (button) markStatus(button.getAttribute("data-mark"));
+      if (event.target.closest("[data-print-receipt]")) printReceipt();
     });
 
     $("printReceipt").addEventListener("click", printReceipt);

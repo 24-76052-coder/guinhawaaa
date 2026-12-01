@@ -6,7 +6,9 @@ require __DIR__ . '/../bootstrap.php';
 
 use Guinhawa\Auth;
 use Guinhawa\Controllers\AppearanceController;
+use Guinhawa\Controllers\AnalyticsController;
 use Guinhawa\Controllers\AttendanceController;
+use Guinhawa\Controllers\CategoryController;
 use Guinhawa\Controllers\AuthController;
 use Guinhawa\Controllers\EmployeeController;
 use Guinhawa\Controllers\MailSettingsController;
@@ -78,6 +80,7 @@ try {
         ['POST', '#^/admin/employees/(\d+)/resend-activation$#', static fn ($m) => EmployeeController::resendActivation((int) $m[1])],
         ['DELETE', '#^/admin/employees/(\d+)/activation$#', static fn ($m) => EmployeeController::cancelActivation((int) $m[1])],
         ['DELETE', '#^/admin/employees/(\d+)$#', static fn ($m) => EmployeeController::destroy((int) $m[1])],
+        ['DELETE', '#^/admin/employees/(\d+)/permanent$#', static fn ($m) => EmployeeController::permanentlyDelete((int) $m[1])],
         ['GET', '#^/admin/employees/audit/logs$#', static fn () => EmployeeController::auditLogs()],
 
         // Accounts waiting for their emailed activation link
@@ -88,11 +91,19 @@ try {
         ['POST', '#^/admin/password-reset-requests/(\d+)/issue$#', static fn ($m) => EmployeeController::issuePasswordResetCode((int) $m[1])],
         ['DELETE', '#^/admin/password-reset-requests/(\d+)$#', static fn ($m) => EmployeeController::dismissPasswordResetRequest((int) $m[1])],
 
-        // Whole-system state
+        // Whole-system state and server-side analytics
         ['GET', '#^/state$#', static fn () => StateController::index()],
+        ['GET', '#^/analytics$#', static fn () => AnalyticsController::index()],
+
+        // Managed category list
+        ['GET', '#^/product-categories$#', static fn () => CategoryController::index()],
+        ['POST', '#^/product-categories$#', static fn () => CategoryController::store()],
+        ['PUT', '#^/product-categories/(\d+)$#', static fn ($m) => CategoryController::update((int) $m[1])],
+        ['DELETE', '#^/product-categories/(\d+)$#', static fn ($m) => CategoryController::destroy((int) $m[1])],
 
         // Products and inventory
         ['GET', '#^/products$#', static fn () => ProductController::index()],
+        ['POST', '#^/products/upload-image$#', static fn () => ProductController::uploadImage()],
         ['POST', '#^/products$#', static fn () => ProductController::store()],
         ['PUT', '#^/products/(\d+)$#', static fn ($m) => ProductController::update((int) $m[1])],
         ['DELETE', '#^/products/(\d+)$#', static fn ($m) => ProductController::archive((int) $m[1])],

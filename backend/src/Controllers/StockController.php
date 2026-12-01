@@ -121,12 +121,15 @@ final class StockController
         $reference = strtoupper(Validator::optionalText($body['reference'] ?? '', 'Reference number', 40));
         $supplierCode = trim((string) ($body['supplier_id'] ?? ''));
         $supplierName = Validator::optionalText($body['supplier'] ?? '', 'Supplier', 160);
+        $expirationDate = Validator::date($body['expiration_date'] ?? '', 'Expiration date');
+        $receivedDate = Validator::date($body['received_date'] ?? '', 'Date received') ?: date('Y-m-d');
+        $batchNo = Validator::optionalText($body['batch_no'] ?? '', 'Batch number', 60);
 
         if ($isDelivery && $supplierCode === '') {
             throw new HttpException('Please select a supplier.', 422, 'VALIDATION');
         }
 
-        Database::transaction(function () use ($productId, $quantity, $variantKey, $remarks, $reference, $supplierCode, $supplierName, $isDelivery, $actor): void {
+        Database::transaction(function () use ($productId, $quantity, $variantKey, $remarks, $reference, $supplierCode, $supplierName, $isDelivery, $actor, $expirationDate, $receivedDate, $batchNo): void {
             $product = Inventory::product($productId, true);
             if ((int) $product['archived'] === 1) {
                 throw new HttpException('Archived products cannot receive stock.', 422, 'VALIDATION');
@@ -170,7 +173,7 @@ final class StockController
 
             $movementRemarks = $remarks !== '' ? $remarks : ($resolvedSupplier !== '' ? $resolvedSupplier : 'Stock received');
 
-            Inventory::recordMovement(
+            $movementId = Inventory::recordMovement(
                 $reference,
                 $productId,
                 $variantKey,
@@ -188,6 +191,30 @@ final class StockController
                     'is_delivery' => $isDelivery,
                 ],
             );
+
+            // Append an immutable lot so earlier receipts keep their own dates.
+            Inventory::recordBatch(
+                $productId,
+                $variantKey,
+                $quantity,
+                $receivedDate,
+                $expirationDate,
+                $resolvedSupplier,
+                $reference,
+                $movementId,
+                $batchNo !== '' ? $batchNo : $reference,
+            );
+            if ($expirationDate !== null) {
+                Database::execute(
+                    'UPDATE ' . Schema::t('products') . ' SET expiration_date = ?, received_date = ? WHERE id = ?',
+                    [$expirationDate, $receivedDate, $productId],
+                );
+            } else {
+                Database::execute(
+                    'UPDATE ' . Schema::t('products') . ' SET received_date = ? WHERE id = ?',
+                    [$receivedDate, $productId],
+                );
+            }
 
             Auth::businessAudit(
                 'Stock In',

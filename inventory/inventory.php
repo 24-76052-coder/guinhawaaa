@@ -133,6 +133,7 @@
                   <th>Level</th>
                   <th class="sortable">Status <i class="bi bi-arrow-down-up sort-icon"></i></th>
                   <th class="sortable">Expiry <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                  <th>Received</th>
                   <th class="text-end">Movement</th>
                 </tr>
               </thead>
@@ -286,9 +287,17 @@
                 </select>
               </div>
               <div class="col-12 col-sm-6">
-                <label class="form-label" for="stockInExpiry">Expiry date</label>
+                <label class="form-label" for="stockInReceived">Date received</label>
+                <input class="form-control" id="stockInReceived" type="date">
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="stockInExpiry">Expiry date (this batch)</label>
                 <input class="form-control" id="stockInExpiry" type="date">
-                <div class="form-text">Optional &middot; updates the product expiry.</div>
+                <div class="form-text">Stored with this received lot.</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="stockInBatch">Batch number</label>
+                <input class="form-control" id="stockInBatch" type="text" placeholder="Optional lot code">
               </div>
               <div class="col-12 col-sm-6">
                 <label class="form-label" for="stockInRef">Reference number</label>
@@ -372,9 +381,9 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/inventory.js?v=cleanup-20261122-2')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/history.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>

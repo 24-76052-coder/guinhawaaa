@@ -87,7 +87,7 @@
 
     if (!rows.length) {
       tbody.innerHTML = UI.emptyRow(
-        8,
+        9,
         "bi-archive",
         "No stock records found",
         "Adjust your filters or add products to the catalog first."
@@ -126,6 +126,9 @@
               ? UI.statusBadge(expiry.label, expiry.badge)
               : '<span class="text-app-muted">No expiry</span>') +
             "</td>" +
+            '<td class="text-nowrap"><span class="cell-sub">' +
+            (product.receivedDate ? UI.escape(Store.formatDate(product.receivedDate)) : "&mdash;") +
+            "</span></td>" +
             '<td class="text-end text-nowrap">' +
             '<button class="btn btn-soft btn-row" type="button" data-stock="in" data-product="' + UI.escape(product.id) + '"><i class="bi bi-plus-lg"></i> In</button> ' +
             '<button class="btn btn-outline-app btn-row" type="button" data-stock="out" data-product="' + UI.escape(product.id) + '"><i class="bi bi-dash-lg"></i> Out</button>' +
@@ -308,13 +311,14 @@
       stockActionBusy = false;
       if (!confirmed) return;
 
-      if (expiry) product.expiry = expiry;
-
       var result = Store.adjustStock(product.id, "in", qty, {
         supplierId: supplierId,
         ref: $("stockInRef").value.trim(),
         reason: supplierId ? "Supplier delivery" : "Stock received",
         notes: $("stockInNotes").value.trim(),
+        expiry: expiry,
+        receivedDate: $("stockInReceived") ? $("stockInReceived").value : "",
+        batchNo: $("stockInBatch") ? $("stockInBatch").value.trim() : "",
       });
 
       if (!result.ok) {

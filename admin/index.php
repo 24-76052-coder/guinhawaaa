@@ -69,17 +69,6 @@
         <div class="col-12 col-sm-6 col-xl-4">
           <article class="stat-card">
             <div class="stat-card__top">
-              <div class="stat-icon stat-icon--amber"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
-              <div class="stat-spark" id="sparkLow" aria-hidden="true"></div>
-            </div>
-            <p class="stat-label">Low Stock</p>
-            <p class="stat-value" id="statLow">&mdash;</p>
-            <p class="stat-meta" id="metaLow">Loading&hellip;</p>
-          </article>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-4">
-          <article class="stat-card">
-            <div class="stat-card__top">
               <div class="stat-icon"><i class="bi bi-receipt" aria-hidden="true"></i></div>
               <div class="stat-spark" id="sparkSales" aria-hidden="true"></div>
             </div>
@@ -222,19 +211,7 @@
       </div>
 
       <div class="row g-3">
-        <div class="col-12 col-xl-8">
-          <section class="panel">
-            <div class="panel__header">
-              <div>
-                <h2 class="panel__title"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Low stock alerts</h2>
-                <p class="panel__sub">Products at or below their minimum stock level</p>
-              </div>
-              <a class="panel-link" href="inventory.php?status=low">Manage stock <i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div class="panel__body" id="lowStockList"></div>
-          </section>
-        </div>
-        <div class="col-12 col-xl-4">
+        <div class="col-12">
           <section class="panel">
             <div class="panel__header">
               <div>
@@ -267,9 +244,9 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/dashboard.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

@@ -44,6 +44,7 @@ final class StateRepository
             'sales' => $sales,
             'heldOrders' => $heldOrders,
             'inventoryIssues' => $issues,
+            'productBatches' => self::batches(),
             'attendance' => $attendance,
             'auditLogs' => $auditLogs,
             'settings' => self::settings(),
@@ -106,6 +107,7 @@ final class StateRepository
                 'sack_weight_kg' => (float) ($row['sack_weight_kg'] ?? 0),
                 'awaiting_stock' => (bool) $row['awaiting_stock'],
                 'expiration_date' => $row['expiration_date'] ?? '',
+                'received_date' => $row['received_date'] ?? '',
                 'supplier' => $row['supplier'],
                 'image' => $row['image'],
                 'review' => $row['review'],
@@ -126,6 +128,40 @@ final class StateRepository
         }
 
         return ['active' => $active, 'archived' => $archived];
+    }
+
+    /** Immutable received-lot history, with an expiry flag per lot. */
+    private static function batches(): array
+    {
+        $rows = Database::fetchAll(
+            'SELECT b.*, p.name AS product_name
+             FROM product_batches b
+             LEFT JOIN ' . Schema::t('products') . ' p ON p.id = b.product_id
+             ORDER BY b.id DESC',
+        );
+
+        return array_map(static function (array $row): array {
+            $expiry = $row['expiration_date'] ?? null;
+            $state = 'none';
+            if ($expiry) {
+                $days = (int) ((strtotime($expiry) - strtotime(date('Y-m-d'))) / 86400);
+                $state = $days < 0 ? 'expired' : ($days <= 30 ? 'near' : 'fresh');
+            }
+            return [
+                'id' => (int) $row['id'],
+                'product_id' => (int) $row['product_id'],
+                'product_name' => $row['product_name'] ?? '',
+                'variant' => $row['variant_key'],
+                'batch_no' => $row['batch_no'],
+                'quantity' => (float) $row['quantity'],
+                'received_date' => $row['received_date'] ?? '',
+                'expiration_date' => $expiry ?? '',
+                'supplier' => $row['supplier_name'],
+                'reference' => $row['reference'],
+                'expiry_state' => $state,
+                'created_at' => str_replace('T', ' ', (string) $row['created_at']),
+            ];
+        }, $rows);
     }
 
     private static function customers(): array
@@ -166,7 +202,7 @@ final class StateRepository
                     order_date AS sale_date, created_at
              FROM ' . Schema::t('orders') . '
              WHERE source = "sales"
-             ORDER BY id ASC',
+             ORDER BY order_date DESC, id DESC',
         );
         if (!$rows) {
             return [];

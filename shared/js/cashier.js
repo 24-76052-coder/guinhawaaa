@@ -19,6 +19,11 @@
     cart: [],
   };
 
+  // This counter sells the three food lines by kilogram or peso amount.
+  // Whole sacks are handled on the dedicated sacks page.
+  var SELL_CATEGORIES = ["Feeds", "Cat Food", "Dog Food"];
+  var MIN_PESO_SALE = 20;
+
   var weightProductId = null;
   var lastSale = null;
   var lastCartCount = 0;
@@ -35,6 +40,10 @@
 
   function round(value) {
     return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function roundWeight(value) {
+    return Math.round((Number(value) || 0) * 1000) / 1000;
   }
 
   function stepFor(product) {
@@ -135,6 +144,9 @@
   function categories() {
     var seen = {};
     Store.data.products.forEach(function (product) {
+      if (product.status && product.status !== "Active") return;
+      if (SELL_CATEGORIES.indexOf(product.category) === -1) return;
+      if (!product.sellByWeight) return;
       seen[product.category] = true;
     });
     return Object.keys(seen).sort();
@@ -170,6 +182,8 @@
     var query = state.search.trim().toLowerCase();
     return Store.data.products.filter(function (product) {
       if (product.status && product.status !== "Active") return false;
+      if (SELL_CATEGORIES.indexOf(product.category) === -1) return false;
+      if (!product.sellByWeight) return false;
       if (state.category && product.category !== state.category) return false;
       if (!query) return true;
       return (
@@ -395,7 +409,7 @@
 
     var max = Number(product.qty) || 0;
     var minimum = product.sellByWeight ? 0.1 : 1;
-    var next = product.sellByWeight ? round(qty) : Math.floor(qty);
+    var next = product.sellByWeight ? roundWeight(qty) : Math.floor(qty);
 
     if (next <= 0) {
       removeLine(productId);
@@ -427,7 +441,7 @@
     var product = Store.findProduct(productId);
     if (!product) return;
 
-    var amount = product.sellByWeight ? round(qty) : Math.max(1, Math.floor(qty));
+    var amount = product.sellByWeight ? roundWeight(qty) : Math.max(1, Math.floor(qty));
     if (!amount || amount <= 0) return;
 
     var existing = cartLine(productId);
@@ -449,7 +463,7 @@
     }
 
     if (existing) {
-      existing.qty = product.sellByWeight ? round(next) : next;
+      existing.qty = product.sellByWeight ? roundWeight(next) : next;
     } else {
       state.cart.push({ productId: productId, qty: amount });
     }
@@ -481,11 +495,8 @@
     if (cash) cash.value = "";
     var customer = $("posCustomer");
     if (customer) customer.value = "Walk-in Customer";
-    var orderType = $("posOrderType");
-    if (orderType) orderType.value = "Walk-in";
     var payment = $("posPayment");
     if (payment) payment.value = "Cash";
-    syncChoiceGroup("posOrderTypeGroup", "Walk-in");
     syncChoiceGroup("posPaymentGroup", "Cash");
     renderCart();
     if (!silent) {
@@ -495,17 +506,70 @@
 
   /* ---------------------------- Weight selection -------------------------- */
 
-  function selectedWeight() {
+  function weightMode() {
+    var hidden = $("weightMode");
+    return hidden && hidden.value === "peso" ? "peso" : "kg";
+  }
+
+  function enteredAmount() {
     var input = $("weightInput");
     var value = input ? Number(input.value) : 0;
-    return isFinite(value) ? value : 0;
+    return isFinite(value) ? Math.max(0, value) : 0;
+  }
+
+  // Peso amounts are converted at the product's per-kilogram price.
+  function selectedWeight() {
+    var amount = enteredAmount();
+    if (weightMode() !== "peso") return amount;
+    var product = weightProductId ? Store.findProduct(weightProductId) : null;
+    var price = product ? Number(product.price) : 0;
+    return price > 0 ? roundWeight(amount / price) : 0;
+  }
+
+  function renderWeightPresets() {
+    var host = $("weightPresets");
+    if (!host) return;
+    var isPeso = weightMode() === "peso";
+    var values = isPeso ? [20, 50, 100, 200] : [0.5, 1, 1.5, 2.5];
+    host.innerHTML = values
+      .map(function (value) {
+        return (
+          '<button class="weight-preset" type="button" data-weight="' +
+          value +
+          '">' +
+          (isPeso ? "&#8369;" + value : value + " kg") +
+          "</button>"
+        );
+      })
+      .join("");
+  }
+
+  function syncWeightModeUI() {
+    var isPeso = weightMode() === "peso";
+    var input = $("weightInput");
+    if (input) {
+      input.min = isPeso ? String(MIN_PESO_SALE) : "0.1";
+      input.step = isPeso ? "0.01" : "0.1";
+      input.value = isPeso ? "100" : "1.5";
+    }
+    if ($("weightInputLabel")) {
+      $("weightInputLabel").textContent = isPeso ? "Amount (₱)" : "Weight (kg)";
+    }
+    if ($("weightHint")) {
+      $("weightHint").textContent = isPeso
+        ? "Minimum ₱20. Converted to kilograms at this product's per-kg price."
+        : "Enter the exact number of kilograms to add.";
+    }
+    renderWeightPresets();
   }
 
   function renderWeightPreview() {
     var product = weightProductId ? Store.findProduct(weightProductId) : null;
     if (!product) return;
 
-    var weight = round(selectedWeight());
+    var isPeso = weightMode() === "peso";
+    var amount = enteredAmount();
+    var weight = selectedWeight();
     var existing = cartQty(product.id);
     var available = Number(product.qty) || 0;
     var input = $("weightInput");
@@ -514,35 +578,47 @@
 
     if ($("weightRate")) {
       $("weightRate").textContent =
-        Store.money(product.price) + " per " + unitLabel(product, 1);
+        Store.money(product.price) +
+        " per " +
+        unitLabel(product, 1) +
+        (isPeso && weight > 0
+          ? " \u2248 " + Store.number(roundWeight(weight)) + " kg"
+          : "");
     }
     if ($("weightTotal")) {
-      $("weightTotal").textContent = Store.money(Math.max(0, weight) * product.price);
+      $("weightTotal").textContent = Store.money(
+        Math.max(0, isPeso ? amount : weight * product.price)
+      );
     }
 
     var valid =
-      weight > 0 && weight + existing <= available && weight <= available;
+      weight > 0 &&
+      (!isPeso || amount >= MIN_PESO_SALE) &&
+      weight + existing <= available + 0.000001;
 
     if (input) {
       input.classList.toggle("is-invalid", !valid);
       input.setAttribute("aria-invalid", valid ? "false" : "true");
     }
     if (error) {
-      error.textContent =
-        weight + existing > available
+      error.textContent = isPeso && amount < MIN_PESO_SALE
+        ? "Minimum sale amount is ₱" + MIN_PESO_SALE + "."
+        : weight + existing > available
           ? "Only " +
-            Store.number(Math.max(0, available - existing)) +
+            Store.number(Math.max(0, roundWeight(available - existing))) +
             " " +
             unitLabel(product, available - existing) +
             " can be added to this cart."
-          : "Enter a weight greater than zero.";
+          : isPeso
+            ? "Enter a peso amount greater than zero."
+            : "Enter a weight greater than zero.";
       error.style.display = valid ? "none" : "block";
     }
     if (addButton) addButton.disabled = !valid;
 
     document.querySelectorAll("#weightPresets .weight-preset").forEach(function (button) {
       var preset = Number(button.getAttribute("data-weight"));
-      button.classList.toggle("active", preset === weight);
+      button.classList.toggle("active", preset === (isPeso ? amount : weight));
     });
   }
 
@@ -566,7 +642,8 @@
     var image = $("weightProduct") ? $("weightProduct").querySelector("img") : null;
     if (image) image.src = Store.productImage(product);
 
-    if ($("weightInput")) $("weightInput").value = "1.5";
+    syncChoiceGroup("weightModeGroup", weightMode());
+    syncWeightModeUI();
     renderWeightPreview();
     bootstrap.Modal.getOrCreateInstance($("weightModal")).show();
   }
@@ -575,11 +652,16 @@
     var product = weightProductId ? Store.findProduct(weightProductId) : null;
     if (!product) return;
 
-    var weight = round(selectedWeight());
+    var amount = enteredAmount();
+    var weight = selectedWeight();
     var existing = cartQty(product.id);
     var available = Number(product.qty) || 0;
 
-    if (weight <= 0 || weight + existing > available) {
+    if (
+      weight <= 0 ||
+      (weightMode() === "peso" && amount < MIN_PESO_SALE) ||
+      weight + existing > available + 0.000001
+    ) {
       renderWeightPreview();
       return;
     }
@@ -591,89 +673,94 @@
 
   /* -------------------------------- Receipt ------------------------------- */
 
-  function receiptHTML(txn, tendered, change) {
+  function receiptRow(label, value, className) {
+    return (
+      '<div class="receipt__row' +
+      (className ? " " + className : "") +
+      '"><span>' +
+      label +
+      "</span><span>" +
+      value +
+      "</span></div>"
+    );
+  }
+
+  function receiptValues(txn, tendered, change) {
+    if (txn.payment !== "Cash") return { paid: null, change: null };
+    var paid = tendered != null ? tendered : Number(txn.amountTendered) || 0;
+    if (paid <= 0) return { paid: null, change: null };
+    var due = change != null ? change : Number(txn.changeDue);
+    if (!isFinite(due)) due = paid - Number(txn.total || 0);
+    return { paid: paid, change: Math.max(0, due) };
+  }
+
+  function receiptBody(txn, tendered, change) {
     var settings = Store.data.settings;
-    var lines = txn.items
+    var cash = receiptValues(txn, tendered, change);
+    var items = (txn.items || [])
       .map(function (item) {
-        var qtyLabel = Store.number(item.qty) + " " + UI.escape(item.unit || "");
         return (
-          '<div class="receipt__row mb-1">' +
-          "<span>" +
+          '<div class="receipt__item">' +
+          '<div class="receipt__item-name">' +
           UI.escape(item.name) +
-          ' <span class="text-app-muted">&times;' +
-          qtyLabel +
-          "</span></span>" +
-          "<span>" +
-          Store.money(item.qty * item.price) +
-          "</span>" +
+          "</div>" +
+          receiptRow(
+            Store.number(item.qty) +
+              " " +
+              UI.escape(Store.unitLabel(item.unit || "", item.qty)) +
+              " &times; " +
+              Store.money(item.price),
+            Store.money(item.qty * item.price)
+          ) +
           "</div>"
         );
       })
       .join("");
 
-    var cashRows =
-      tendered != null
-        ? '<div class="receipt__divider"></div>' +
-          '<div class="receipt__row"><span>Cash received</span><span>' +
-          Store.money(tendered) +
-          "</span></div>" +
-          '<div class="receipt__row"><span>Change</span><span>' +
-          Store.money(Math.max(0, change)) +
-          "</span></div>"
-        : "";
-
     return (
       '<div class="receipt">' +
-      '<div class="text-center mb-2">' +
-      '<div class="fw-650" style="font-size:.92rem">' +
-      UI.escape(settings.businessName) +
+      '<div class="receipt__brand">' +
+      '<img src="/guinhawa_system/assets/images/guinhawa-logo.png" alt="" width="52" height="52">' +
+      "<div><strong>GUINHAWA POULTRY SUPPLY</strong>" +
+      "<span>" +
+      UI.escape(settings.address || "") +
+      "</span><span>" +
+      UI.escape(settings.phone || "") +
+      "</span></div>" +
       "</div>" +
-      '<div class="text-app-muted" style="font-size:.8rem">' +
-      UI.escape(settings.address) +
-      "</div>" +
-      '<div class="text-app-muted" style="font-size:.8rem">' +
-      UI.escape(settings.phone) +
-      "</div>" +
-      "</div>" +
+      '<div class="receipt__title">SALES RECEIPT</div>' +
       '<div class="receipt__divider"></div>' +
-      '<div class="receipt__row"><span>Invoice</span><span>' +
-      UI.escape(txn.invoice) +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Date</span><span>' +
-      Store.formatDateTime(txn.date) +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Customer</span><span>' +
-      UI.escape(txn.customer) +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Order type</span><span>' +
-      UI.escape(txn.orderType || "Walk-in") +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Cashier</span><span>' +
-      UI.escape(txn.cashier) +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Payment</span><span>' +
-      UI.escape(txn.payment) +
-      "</span></div>" +
+      receiptRow("Transaction no.", UI.escape(txn.invoice)) +
+      receiptRow("Date &amp; time", UI.escape(Store.formatDateTime(txn.date))) +
+      receiptRow("Cashier", UI.escape(txn.cashier || "-")) +
+      receiptRow("Customer", UI.escape(txn.customer || "Walk-in Customer")) +
+      receiptRow("Order type", UI.escape(txn.orderType || "Walk-in")) +
       '<div class="receipt__divider"></div>' +
-      lines +
+      '<div class="receipt__head"><span>ITEM / QTY &times; PRICE</span><span>AMOUNT</span></div>' +
+      items +
       '<div class="receipt__divider"></div>' +
-      '<div class="receipt__row"><span>Subtotal</span><span>' +
-      Store.money(txn.subtotal) +
-      "</span></div>" +
-      '<div class="receipt__row"><span>Discount</span><span>&minus;' +
-      Store.money(txn.discount) +
-      "</span></div>" +
-      '<div class="receipt__row fw-650"><span>Total</span><span>' +
-      Store.money(txn.total) +
-      "</span></div>" +
-      cashRows +
+      receiptRow("Subtotal", Store.money(txn.subtotal)) +
+      (Number(txn.discount) > 0
+        ? receiptRow("Discount", "&minus;" + Store.money(txn.discount))
+        : "") +
+      receiptRow("Payment method", UI.escape(txn.payment || "Cash")) +
+      receiptRow("TOTAL AMOUNT", Store.money(txn.total), "receipt__row--total") +
+      (cash.paid != null
+        ? '<div class="receipt__divider"></div>' +
+          receiptRow("Amount received", Store.money(cash.paid)) +
+          receiptRow("Change", Store.money(cash.change))
+        : "") +
       '<div class="receipt__divider"></div>' +
-      '<div class="text-center text-app-muted" style="font-size:.8rem">' +
-      UI.escape(settings.receiptFooter || "Thank you!") +
-      '<br><span style="font-size:.8rem">Sales receipt &middot; no tax computation</span>' +
+      '<div class="receipt__foot">' +
+      UI.escape(settings.receiptFooter || "Thank you for your business!") +
+      "<br>Sales receipt &middot; no tax computation" +
       "</div>" +
       "</div>"
     );
+  }
+
+  function receiptHTML(txn, tendered, change) {
+    return receiptBody(txn, tendered, change);
   }
 
   function showReceipt(txn, tendered, change) {
@@ -700,94 +787,41 @@
   function printReceipt() {
     if (!lastSale || !lastSale.transaction) return;
     var txn = lastSale.transaction;
-    var settings = Store.data.settings;
-    var rows = txn.items
-      .map(function (item) {
-        return (
-          "<tr><td>" +
-          UI.escape(item.name) +
-          " x" +
-          Store.number(item.qty) +
-          " " +
-          UI.escape(item.unit || "") +
-          '</td><td style="text-align:right">' +
-          Store.money(item.qty * item.price) +
-          "</td></tr>"
-        );
-      })
-      .join("");
-
-    var cashRows =
-      lastSale.tendered != null
-        ? "<div class='row'><span>Cash received</span><span>" +
-          Store.money(lastSale.tendered) +
-          "</span></div><div class='row'><span>Change</span><span>" +
-          Store.money(Math.max(0, lastSale.change)) +
-          "</span></div>"
-        : "";
-
-    var win = window.open("", "_blank", "width=460,height=680");
+    var win = window.open("", "_blank", "width=420,height=720");
     if (!win) {
       UI.toast("Allow pop-ups to print the receipt.", { type: "warning" });
       return;
     }
+    var style =
+      "@page{size:80mm auto;margin:0}" +
+      "*{box-sizing:border-box}" +
+      "body{font-family:'Courier New',Consolas,monospace;font-size:12px;line-height:1.4;color:#111;margin:0 auto;padding:6mm;width:80mm;background:#fff}" +
+      ".receipt{width:100%}" +
+      ".receipt__brand{display:flex;align-items:center;gap:8px;text-align:left}" +
+      ".receipt__brand img{width:44px;height:44px;object-fit:contain}" +
+      ".receipt__brand strong{display:block;font-size:13px;letter-spacing:.4px}" +
+      ".receipt__brand span{display:block;font-size:9px;color:#444}" +
+      ".receipt__title{text-align:center;font-weight:700;letter-spacing:1px;margin:6px 0}" +
+      ".receipt__divider{border-top:1px dashed #555;margin:6px 0}" +
+      ".receipt__row{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:2px 0}" +
+      ".receipt__row span:last-child{text-align:right;white-space:nowrap}" +
+      ".receipt__head{display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-bottom:1px solid #999;padding-bottom:3px}" +
+      ".receipt__item{margin:4px 0}" +
+      ".receipt__item-name{font-size:11px;font-weight:600}" +
+      ".receipt__foot{text-align:center;font-size:10px;margin-top:8px}" +
+      "@media print{body{padding:4mm}.no-print{display:none}}";
     win.document.write(
-      "<!DOCTYPE html><html><head><title>" +
+      "<!DOCTYPE html><html><head><meta charset='utf-8'><title>" +
         UI.escape(txn.invoice) +
         "</title><style>" +
-        "body{font-family:Consolas,monospace;font-size:12px;color:#111;padding:18px;max-width:340px;margin:0 auto}" +
-        "h1{font-size:14px;text-align:center;margin:0 0 2px}p{margin:2px 0;text-align:center;font-size:10px}" +
-        "hr{border:0;border-top:1px dashed #999;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:11px}" +
-        "td{padding:2px 0;vertical-align:top}.row{display:flex;justify-content:space-between;font-size:11px}" +
-        ".total{font-weight:700;font-size:13px}.foot{text-align:center;font-size:10px;color:#555;margin-top:10px}" +
+        style +
         "</style></head><body>" +
-        "<h1>" +
-        UI.escape(settings.businessName) +
-        "</h1>" +
-        "<p>" +
-        UI.escape(settings.address) +
-        "</p><p>" +
-        UI.escape(settings.phone) +
-        "</p><hr>" +
-        "<div class='row'><span>Invoice</span><span>" +
-        UI.escape(txn.invoice) +
-        "</span></div>" +
-        "<div class='row'><span>Date</span><span>" +
-        Store.formatDateTime(txn.date) +
-        "</span></div>" +
-        "<div class='row'><span>Customer</span><span>" +
-        UI.escape(txn.customer) +
-        "</span></div>" +
-        "<div class='row'><span>Order type</span><span>" +
-        UI.escape(txn.orderType || "Walk-in") +
-        "</span></div>" +
-        "<div class='row'><span>Cashier</span><span>" +
-        UI.escape(txn.cashier) +
-        "</span></div>" +
-        "<div class='row'><span>Payment</span><span>" +
-        UI.escape(txn.payment) +
-        "</span></div><hr>" +
-        "<table>" +
-        rows +
-        "</table><hr>" +
-        "<div class='row'><span>Subtotal</span><span>" +
-        Store.money(txn.subtotal) +
-        "</span></div>" +
-        "<div class='row'><span>Discount</span><span>-" +
-        Store.money(txn.discount) +
-        "</span></div>" +
-        "<div class='row total'><span>Total</span><span>" +
-        Store.money(txn.total) +
-        "</span></div>" +
-        cashRows +
-        "<hr><p class='foot'>" +
-        UI.escape(settings.receiptFooter || "Thank you!") +
-        "<br>Sales receipt</p>" +
+        receiptBody(txn, lastSale.tendered, lastSale.change) +
+        "<script>window.addEventListener('load',function(){window.focus();window.print()});<\/script>" +
         "</body></html>"
     );
     win.document.close();
     win.focus();
-    win.print();
   }
 
   /* ----------------------------- Recent sales ----------------------------- */
@@ -856,9 +890,47 @@
       return;
     }
 
+    // Final stock check against the latest loaded state. The server validates
+    // again inside the checkout transaction, but this catches stale carts.
+    for (var i = 0; i < state.cart.length; i++) {
+      var cartItem = state.cart[i];
+      var cartProduct = Store.findProduct(cartItem.productId);
+      if (!cartProduct) {
+        UI.toast("A product in this cart is no longer available.", {
+          type: "danger",
+          title: "Catalog changed",
+        });
+        renderProducts();
+        return;
+      }
+      var available = Number(cartProduct.qty) || 0;
+      if (cartItem.qty > available + 0.000001) {
+        UI.toast(
+          "Only " +
+            Store.number(available) +
+            " " +
+            unitLabel(cartProduct, available) +
+            " of " +
+            cartProduct.name +
+            " is available.",
+          { type: "danger", title: "Not enough stock" }
+        );
+        renderProducts();
+        return;
+      }
+    }
+
     var method = paymentMethod();
     var amountDue = total();
     var tendered = method === "Cash" ? cashReceived() : null;
+
+    if (amountDue < MIN_PESO_SALE) {
+      UI.toast("The minimum sale amount is \u20B1" + MIN_PESO_SALE + ".", {
+        type: "warning",
+        title: "Below minimum",
+      });
+      return;
+    }
 
     if (method === "Cash" && tendered < amountDue) {
       if ($("posChange")) $("posChange").classList.add("is-short");
@@ -880,10 +952,10 @@
     window.setTimeout(function () {
       var result = Store.addTransaction({
         customer: ($("posCustomer") ? $("posCustomer").value.trim() : "") || "Walk-in Customer",
-        orderType: $("posOrderType") ? $("posOrderType").value : "Walk-in",
         cashierId: user() ? user().id : "",
         payment: method,
         discount: discountValue(),
+        amountTendered: method === "Cash" ? tendered : amountDue,
         items: state.cart.map(function (line) {
           return { productId: line.productId, qty: line.qty };
         }),
@@ -1045,7 +1117,10 @@
     }
 
     bindChoiceGroup("posPaymentGroup", "posPayment", renderChange);
-    bindChoiceGroup("posOrderTypeGroup", "posOrderType");
+    bindChoiceGroup("weightModeGroup", "weightMode", function () {
+      syncWeightModeUI();
+      renderWeightPreview();
+    });
 
     if ($("posCash")) {
       $("posCash").addEventListener("input", renderChange);
@@ -1106,7 +1181,8 @@
 
     fillCustomers();
     syncChoiceGroup("posPaymentGroup", paymentMethod());
-    syncChoiceGroup("posOrderTypeGroup", $("posOrderType") ? $("posOrderType").value : "Walk-in");
+    syncChoiceGroup("weightModeGroup", weightMode());
+    syncWeightModeUI();
     renderCategories();
     renderProducts();
     renderCart();

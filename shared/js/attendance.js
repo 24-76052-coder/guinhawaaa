@@ -30,6 +30,7 @@
   var state = {
     search: "",
     status: "",
+    employee: "",
   };
 
   var currentUser = Store.getSession() || Store.getCurrentUser();
@@ -134,6 +135,7 @@
   function visibleRows() {
     var q = state.search.trim().toLowerCase();
     return dayRows().filter(function (row) {
+      if (state.employee && row.account.id !== state.employee) return false;
       if (state.status && row.status !== state.status) return false;
       if (!q) return true;
       return (row.account.name + " " + row.account.role).toLowerCase().indexOf(q) > -1;
@@ -571,6 +573,13 @@
       renderTable();
     });
 
+    if ($("attendanceEmployee")) {
+      $("attendanceEmployee").addEventListener("change", function (event) {
+        state.employee = event.target.value;
+        renderTable();
+      });
+    }
+
     $("attendanceBody").addEventListener("click", function (event) {
       var timeButton = event.target.closest("[data-time]");
       if (timeButton) {
@@ -598,7 +607,30 @@
 
   /* ---------------------------------- Init -------------------------------- */
 
+  function renderEmployeeFilter() {
+    var select = $("attendanceEmployee");
+    if (!select) return;
+    var accounts = dayAccounts();
+    var previous = state.employee;
+    select.innerHTML =
+      '<option value="">All employees</option>' +
+      accounts
+        .map(function (account) {
+          return (
+            '<option value="' + UI.escape(account.id) + '">' + UI.escape(account.name) + "</option>"
+          );
+        })
+        .join("");
+    select.value = previous;
+    if (select.value !== previous) {
+      previous = "";
+      state.employee = "";
+      select.value = "";
+    }
+  }
+
   function init() {
+    renderEmployeeFilter();
     renderAll();
     bindEvents();
   }

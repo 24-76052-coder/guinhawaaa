@@ -47,6 +47,7 @@ This copy runs **in parallel** with the existing app at `/guinhawa`. The origina
    C:\xampp2\php\php.exe backend\scripts\migrate_staff_email_verification.php
    C:\xampp2\php\php.exe backend\scripts\migrate_staff_accounts.php
    C:\xampp2\php\php.exe backend\scripts\migrate_database_cleanup.php
+   C:\xampp2\php\php.exe backend\scripts\migrate_system_improvements.php
    ```
 
    `migrate_database_cleanup.php` is the additive Phase 1 cleanup: it revives no data and removes no tables or rows. It revokes sessions for accounts that no longer exist, adds a unique index on `admin.email`, and adds date indexes used by the report screens. Always take a full backup before running it.
@@ -157,7 +158,7 @@ Navigation items are hidden for roles that cannot access them, and `shared/guard
 - The dedicated `login/change-password.php` page validates the current/default password, strength, confirmation and "different from current", then redirects to the dashboard for the signed-in role (Admin, Inventory Staff or Cashier).
 - Deactivated and still-pending accounts cannot sign in, and completing a password reset signs that account out everywhere.
 - Logout destroys the PHP session and returns to the sign-in page.
-- The intro animation plays once when the system is opened in a browser tab and is skipped after logout, on refresh, and when the session expires.
+- The intro animation plays on every sign-in page load, including refresh; the Skip intro button and Escape key dismiss it early.
 
 ### Staff account creation and personal email
 - Only an Admin can create, edit, activate/deactivate, reset or delete staff accounts. Public registration is disabled.
@@ -213,6 +214,16 @@ Navigation items are hidden for roles that cannot access them, and `shared/guard
 - A search box and family filters narrow the 9 cards; the grid reports how many combinations match and shows a clear empty state. The live preview and the Save/Cancel/Reset bar stay in view while the options scroll, so a change never requires scrolling to the end of the card.
 - The live preview mirrors a full dashboard — sidebar and navigation, sales summary, primary/secondary buttons, product cards, table, and notification strip — and updates the whole interface immediately on any selection. **Save changes** persists the preference object to `user_appearance_settings.preferences` and mirrors the legacy columns; **Cancel** reverts the draft; **Reset to default** deletes the account's row after confirmation.
 - `shared/js/theme-init.js` is loaded synchronously in every page's `<head>` and turns the saved combination into CSS custom properties before first paint. `localStorage` paints instantly, then `Store.syncAppearance()` reconciles the account row from MySQL so the same appearance follows the account across pages and devices. The original one-column-per-option columns are still written for older rows, and earlier `preset`/`accent` values are mapped onto the nearest new combination.
+
+### System improvements
+
+- **Product images:** the Products form accepts local PNG/JPG/WebP uploads (2 MB limit) with live preview. Uploads are validated server-side and written to `assets/uploads/products/`; the web path is stored in `products.image`. Built-in illustrations can still be selected instead.
+- **Dates and categories:** products carry both `expiration_date` and `received_date`; both are shown in the Products and Inventory tables. Categories are managed in the `product_categories` table through `GET/POST/PUT/DELETE /api/product-categories`, and the "+" control beside the category select adds one.
+- **Stock batches:** each stock-in appends an immutable `product_batches` row (quantity, received date, batch expiry, supplier, source movement), so earlier receipts are never overwritten. The stock-in panel captures received date, batch expiry and batch number; every batch gets an expired/near-expiry state.
+- **Receipts:** the POS and transaction journal use one clean, thermal-friendly receipt layout (logo, transaction number, date/time, cashier, item name, quantity × unit price, amount, totals, payment, cash received and change). "Print receipt" is available immediately after checkout and when viewing any completed or refunded sale.
+- **Archived staff:** a prominent **Archived staff** button on User Management opens `admin/archived-staff.php`. Records show name, staff ID, position, joined and archived details, with search, CSV export, Restore and a two-step confirmed **Permanently Delete** action. Permanent deletion removes the login identity and tokens while historical sales/attendance stay intact, and deleted records cannot be restored.
+- **Attendance:** clock-in/out records full `Asia/Manila` timestamps in `attendance.clock_in_at` / `clock_out_at`, blocks duplicate active clock-ins and clock-outs without a clock-in, and deducts the one-hour break consistently with manual admin entries. Admin can filter the daily sheet by employee as well as status and search.
+- **Reports / Analytics:** the sidebar has one unified **Reports / Analytics** item (`admin/reports.php`) with two tabs. **Reports** contains Sales Report, Inventory Report, Stock Movement, Sales by Category, payment breakdown, Cancelled Transactions and a shared date filter with CSV exports and print. **Analytics & Insights** contains Business Overview, Sales Growth vs the preceding period, Sales Trends, Best-Selling Products, Slow-Moving Products, Top 5/Top 10 products and generated Key Business Insights. `GET /api/analytics?from=&to=` aggregates **completed POS transactions only** (cancelled, voided, refunded and held records are excluded) and ranks products by quantity sold. The Cashier dashboard keeps its compact live analytics panel.
 
 ### Other modules
 - **Suppliers:** supplier records, contacts, and linked product counts.

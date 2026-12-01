@@ -168,13 +168,13 @@
         <form id="saleForm" novalidate>
           <div class="modal-body">
             <div class="row g-3 mb-3">
-              <div class="col-md-4">
+              <div class="col-md-5">
                 <label class="form-label" for="saleCustomer">Customer <span class="req">*</span></label>
                 <input class="form-control" id="saleCustomer" type="text" list="customerOptions" placeholder="Walk-in Customer" required>
                 <datalist id="customerOptions"></datalist>
                 <div class="invalid-feedback">Enter a customer name or choose Walk-in Customer.</div>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-4">
                 <label class="form-label" for="saleCashier">Cashier</label>
                 <select class="form-select" id="saleCashier"></select>
               </div>
@@ -183,13 +183,6 @@
                 <select class="form-select" id="salePayment">
                   <option value="Cash">Cash</option>
                   <option value="GCash">GCash</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <label class="form-label" for="saleOrderType">Order type</label>
-                <select class="form-select" id="saleOrderType">
-                  <option value="Walk-in">Walk-in</option>
-                  <option value="Online">Online</option>
                 </select>
               </div>
             </div>
@@ -270,9 +263,9 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/transactions.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/transactions.js?v=sales-split-20261201-1')) ?>" defer></script>
 </body>
 </html>

@@ -33,8 +33,10 @@ final class ProductController
         $cost = Validator::number($body['cost'] ?? 0, 'Unit cost', 0);
         $sackWeight = Validator::number($body['sack_weight_kg'] ?? 0, 'Sack weight', 0, 100000);
         $image = Validator::imageReference($body['image'] ?? '', 'Product image');
+        $receivedDate = Validator::date($body['received_date'] ?? '', 'Date item received');
+        $expirationDate = Validator::date($body['expiration_date'] ?? '', 'Expiration date');
 
-        $productId = Database::transaction(function () use ($actor, $body, $name, $category, $variants, $minimum, $cost, $sackWeight, $image): int {
+        $productId = Database::transaction(function () use ($actor, $body, $name, $category, $variants, $minimum, $cost, $sackWeight, $image, $receivedDate, $expirationDate): int {
             $nextIdRow = Database::fetchOne('SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM ' . Schema::t('products'));
             $nextId = (int) $nextIdRow['next_id'];
             $sku = Validator::optionalText($body['sku'] ?? '', 'SKU', 40);
@@ -48,8 +50,8 @@ final class ProductController
             Database::execute(
                 'INSERT INTO ' . Schema::t('products') . '
                     (sku, barcode, name, category, subcategory, brand, description, minimum, cost, sack_weight_kg,
-                     expiration_date, supplier, image, review, notes, source, sheet_row, awaiting_stock)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                     expiration_date, received_date, supplier, image, review, notes, source, sheet_row, awaiting_stock)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $sku,
                     $barcode !== '' ? $barcode : null,
@@ -61,7 +63,8 @@ final class ProductController
                     $minimum,
                     $cost,
                     $sackWeight,
-                    Validator::date($body['expiration_date'] ?? '', 'Expiration date'),
+                    $expirationDate,
+                    $receivedDate,
                     Validator::optionalText($body['supplier'] ?? '', 'Supplier', 160),
                     $image,
                     ($body['review'] ?? 'Listed') === 'Verify' ? 'Verify' : 'Listed',
@@ -79,7 +82,7 @@ final class ProductController
                 Inventory::setStock($productId, $variant['key'], $variant['stock']);
                 if ($variant['stock'] > 0) {
                     $reference = Inventory::nextReference('SI');
-                    Inventory::recordMovement(
+                    $movementId = Inventory::recordMovement(
                         $reference,
                         $productId,
                         $variant['key'],
@@ -91,6 +94,17 @@ final class ProductController
                         $variant['stock'],
                         'Initial product stock',
                         $actor,
+                    );
+                    Inventory::recordBatch(
+                        $productId,
+                        $variant['key'],
+                        $variant['stock'],
+                        $receivedDate,
+                        $expirationDate,
+                        Validator::optionalText($body['supplier'] ?? '', 'Supplier', 160),
+                        $reference,
+                        $movementId,
+                        (string) ($body['batch_no'] ?? 'INITIAL'),
                     );
                 }
             }
@@ -196,6 +210,10 @@ final class ProductController
                 $fields[] = 'expiration_date = ?';
                 $params[] = Validator::date($body['expiration_date'], 'Expiration date');
             }
+            if (array_key_exists('received_date', $body)) {
+                $fields[] = 'received_date = ?';
+                $params[] = Validator::date($body['received_date'], 'Date item received');
+            }
             if (array_key_exists('review', $body)) {
                 $fields[] = 'review = ?';
                 $params[] = $body['review'] === 'Verify' ? 'Verify' : 'Listed';
@@ -276,6 +294,67 @@ final class ProductController
 
         $fresh = Database::fetchOne('SELECT * FROM ' . Schema::t('products') . ' WHERE id = ? LIMIT 1', [$id]);
         Http::json(['state' => StateRepository::snapshot($actor), 'product' => $fresh]);
+    }
+
+    /**
+     * Secure multipart image upload. The returned web path is stored in
+     * products.image by the normal product create/edit endpoints.
+     */
+    public static function uploadImage(): never
+    {
+        Auth::requireRole(['admin', 'inventory-staff']);
+
+        if (!isset($_FILES['image']) || !is_array($_FILES['image'])) {
+            Http::error('Choose an image to upload.', 422, 'VALIDATION');
+        }
+        $file = $_FILES['image'];
+        if (is_array($file['error'])) {
+            Http::error('Upload only one image at a time.', 422, 'VALIDATION');
+        }
+        $errors = [
+            UPLOAD_ERR_INI_SIZE => 'The image exceeds the server upload limit.',
+            UPLOAD_ERR_FORM_SIZE => 'The image is too large.',
+            UPLOAD_ERR_PARTIAL => 'The image was only partially uploaded.',
+            UPLOAD_ERR_NO_FILE => 'Choose an image to upload.',
+        ];
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            Http::error($errors[$file['error']] ?? 'The image could not be uploaded.', 422, 'VALIDATION');
+        }
+        if ($file['size'] <= 0 || $file['size'] > 2 * 1024 * 1024) {
+            Http::error('Images must be between 1 KB and 2 MB.', 422, 'VALIDATION');
+        }
+        if (!is_uploaded_file($file['tmp_name'])) {
+            Http::error('Invalid upload request.', 400, 'BAD_REQUEST');
+        }
+
+        $info = @getimagesize($file['tmp_name']);
+        $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($extensions[$mime])) {
+            Http::error('Only PNG, JPG and WebP images are allowed.', 422, 'VALIDATION');
+        }
+
+        global $config;
+        $base = rtrim((string) ($config['app_base_path'] ?? '/guinhawa_system'), '/');
+        $directory = dirname(__DIR__, 3) . '/assets/uploads/products';
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            Http::error('The upload folder could not be prepared.', 500, 'SERVER_ERROR');
+        }
+
+        $filename = 'product-' . date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '.' . $extensions[$mime];
+        if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $filename)) {
+            Http::error('The uploaded image could not be saved.', 500, 'SERVER_ERROR');
+        }
+
+        Http::json([
+            'ok' => true,
+            'path' => $base . '/assets/uploads/products/' . $filename,
+            'filename' => $filename,
+        ], 201);
     }
 
     public static function archive(int $id): never

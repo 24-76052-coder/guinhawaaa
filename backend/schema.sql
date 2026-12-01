@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS products (
   cost DECIMAL(12,2) NOT NULL DEFAULT 0,
   sack_weight_kg DECIMAL(12,3) NOT NULL DEFAULT 0,
   expiration_date DATE NULL,
+  received_date DATE NULL,
   supplier VARCHAR(160) NOT NULL DEFAULT '',
   supplier_id INT UNSIGNED NULL,
   image VARCHAR(600) NOT NULL DEFAULT '',
@@ -128,6 +129,19 @@ CREATE TABLE IF NOT EXISTS products (
   KEY idx_products_supplier (supplier_id),
   CONSTRAINT compact_fk_products_supplier FOREIGN KEY (supplier_id)
     REFERENCES suppliers(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- product_categories
+CREATE TABLE IF NOT EXISTS product_categories (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(60) NOT NULL,
+  description VARCHAR(255) NOT NULL DEFAULT '',
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_product_category_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- product_variants
@@ -258,6 +272,29 @@ CREATE TABLE IF NOT EXISTS inventory_transactions (
     REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- product_batches (immutable received lots)
+CREATE TABLE IF NOT EXISTS product_batches (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_id INT UNSIGNED NOT NULL,
+  variant_key ENUM('A','B') NOT NULL DEFAULT 'A',
+  batch_no VARCHAR(60) NOT NULL DEFAULT '',
+  quantity DECIMAL(12,3) NOT NULL DEFAULT 0,
+  received_date DATE NULL,
+  expiration_date DATE NULL,
+  supplier_name VARCHAR(160) NOT NULL DEFAULT '',
+  reference VARCHAR(40) NOT NULL DEFAULT '',
+  movement_id BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_batch_product (product_id),
+  KEY idx_batch_expiry (expiration_date),
+  UNIQUE KEY uq_batch_reference (reference, variant_key),
+  CONSTRAINT compact_fk_batch_product FOREIGN KEY (product_id)
+    REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT compact_fk_batch_movement FOREIGN KEY (movement_id)
+    REFERENCES inventory_transactions(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- attendance
 CREATE TABLE IF NOT EXISTS attendance (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -266,7 +303,9 @@ CREATE TABLE IF NOT EXISTS attendance (
   employee_name VARCHAR(160) NOT NULL,
   work_date DATE NOT NULL,
   clock_in TIME NULL,
+  clock_in_at DATETIME NULL,
   clock_out TIME NULL,
+  clock_out_at DATETIME NULL,
   hours DECIMAL(6,2) NOT NULL DEFAULT 0,
   status VARCHAR(20) NOT NULL DEFAULT '',
   note VARCHAR(255) NOT NULL DEFAULT '',

@@ -94,6 +94,7 @@
             <span class="pill-count ms-auto" id="productResultCount">0 products</span>
           </div>
           <div class="category-chips" id="categoryChips" role="group" aria-label="Filter products by category"></div>
+          <div class="d-flex justify-content-end mb-2"><button class="btn btn-outline-app btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal"><i class="bi bi-tags" aria-hidden="true"></i> Manage categories</button></div>
         </div>
       </section>
 
@@ -112,6 +113,7 @@
                 <tr>
                   <th class="sortable">Product <i class="bi bi-arrow-down-up sort-icon"></i></th>
                   <th class="sortable">Category <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                  <th>Received</th>
                   <th class="sortable text-end">Selling price <i class="bi bi-arrow-down-up sort-icon"></i></th>
                   <th class="sortable text-end">Cost <i class="bi bi-arrow-down-up sort-icon"></i></th>
                   <th class="sortable">Stock <i class="bi bi-arrow-down-up sort-icon"></i></th>
@@ -165,7 +167,10 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="productCategory">Category <span class="req">*</span></label>
-                <select class="form-select" id="productCategory" required></select>
+                <div class="input-group">
+                  <select class="form-select" id="productCategory" required></select>
+                  <button class="btn btn-outline-app" type="button" id="addCategoryBtn" title="Add a category"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                </div>
                 <div class="invalid-feedback">Choose a category.</div>
               </div>
               <div class="col-md-6">
@@ -221,12 +226,25 @@
                 </select>
               </div>
               <div class="col-md-6">
-                <label class="form-label" for="productExpiry">Expiry date</label>
+                <label class="form-label" for="productExpiry">Expiration date</label>
                 <input class="form-control" id="productExpiry" type="date">
                 <div class="form-text">Leave blank for products without an expiry.</div>
               </div>
+              <div class="col-md-6">
+                <label class="form-label" for="productReceived">Date item received</label>
+                <input class="form-control" id="productReceived" type="date">
+              </div>
               <div class="col-12">
-                <label class="form-label">Product illustration</label>
+                <label class="form-label">Product image</label>
+                <div class="image-upload">
+                  <div class="image-upload__preview" id="imagePreview"><img src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/assets/products/generic.svg')) ?>" alt="Image preview"></div>
+                  <div class="image-upload__control">
+                    <input class="form-control" type="file" id="productImageFile" accept="image/png,image/jpeg,image/webp">
+                    <div class="form-text">PNG, JPG or WebP &middot; maximum 2 MB.</div>
+                    <button class="btn btn-outline-app btn-sm mt-2" type="button" id="uploadImageBtn"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Upload image</button>
+                  </div>
+                </div>
+                <div class="form-text mt-2">Or choose a built-in illustration:</div>
                 <div class="image-picker" id="imagePicker"></div>
               </div>
               <div class="col-12">
@@ -246,12 +264,30 @@
     </div>
   </div>
 
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="categoryModalTitle">Manage categories</h2>
+          <button type="button" class="btn-close btn-close-app" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="categoryForm" class="d-flex gap-2 mb-3">
+            <input class="form-control" type="text" id="categoryName" placeholder="New category name" required>
+            <button class="btn btn-brand" type="submit">Add</button>
+          </form>
+          <div id="categoryList" class="list-group"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/bootstrap5/js/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/store.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/charts.js?v=cleanup-20261122-2')) ?>" defer></script>
-  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=cleanup-20261122-2')) ?>" defer></script>
+  <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/app.js?v=sales-split-20261201-1')) ?>" defer></script>
   <script src="<?= \Guinhawa\Web::e(\Guinhawa\Web::url('shared/js/products.js?v=cleanup-20261122-2')) ?>" defer></script>
 </body>
 </html>

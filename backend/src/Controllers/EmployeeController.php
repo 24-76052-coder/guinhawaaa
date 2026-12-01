@@ -143,6 +143,45 @@ final class EmployeeController
         ]);
     }
 
+    /**
+     * Irreversibly remove an already archived staff account. Historical sales,
+     * attendance and audit rows stay intact through ON DELETE SET NULL foreign
+     * keys; only the login identity and its tokens are removed.
+     */
+    public static function permanentlyDelete(int $id): never
+    {
+        $actor = Auth::requireAdmin();
+        $account = Database::fetchOne(
+            'SELECT id, full_name, employee_code, deleted_at FROM ' . Schema::t('users') . ' WHERE id = ? LIMIT 1',
+            [$id],
+        );
+        if (!$account) {
+            Http::error('Archived staff record not found.', 404, 'NOT_FOUND');
+        }
+        if ($account['deleted_at'] === null) {
+            Http::error('Archive the account before permanently deleting it.', 422, 'VALIDATION');
+        }
+        if ((int) $actor['id'] === $id) {
+            Http::error('You cannot permanently delete your own account.', 422, 'VALIDATION');
+        }
+
+        Database::transaction(static function () use ($id, $account, $actor): void {
+            Database::execute('DELETE FROM email_verification_tokens WHERE user_id = ?', [$id]);
+            Database::execute('DELETE FROM password_reset_tokens WHERE user_id = ?', [$id]);
+            Database::execute('DELETE FROM ' . Schema::t('users') . ' WHERE id = ?', [$id]);
+            Auth::businessAudit(
+                'Staff Permanently Deleted',
+                "{$account['full_name']} ({$account['employee_code']}) was permanently deleted",
+                $actor,
+            );
+        });
+
+        Http::json([
+            'deleted' => true,
+            'message' => 'The archived staff record was permanently deleted and cannot be restored.',
+        ]);
+    }
+
     public static function archived(): never
     {
         Auth::requireAdmin();

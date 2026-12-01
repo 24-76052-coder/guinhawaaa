@@ -61,6 +61,13 @@
       roles: ["Cashier"],
     },
     {
+      id: "sacks",
+      label: "Sacks / Whole Bags",
+      icon: "bi-bag",
+      href: "sacks.php",
+      roles: ["Cashier"],
+    },
+    {
       id: "transactions",
       label: "Transactions",
       icon: "bi-receipt-cutoff",
@@ -84,8 +91,8 @@
     },
     {
       id: "reports",
-      label: "Reports",
-      icon: "bi-graph-up-arrow",
+      label: "Reports / Analytics",
+      icon: "bi-bar-chart-line",
       href: "reports.php",
       roles: ADMIN_ONLY,
     },
@@ -214,7 +221,7 @@
       "index", "products", "inventory", "stock-in", "stock-out", "history",
       "attendance", "settings",
     ],
-    cashier: ["index", "products", "transactions", "attendance", "settings"],
+    cashier: ["index", "sacks", "products", "transactions", "attendance", "settings"],
   };
 
   function currentArea() {

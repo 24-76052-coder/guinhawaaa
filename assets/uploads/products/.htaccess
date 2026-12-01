@@ -1,0 +1,6 @@
+Options -Indexes
+AddType text/plain .php .phtml .php3 .php4 .php5 .phar
+<FilesMatch "\.(?i:php|phtml|phar|php[0-9])$">
+    Require all denied
+</FilesMatch>
+Header set X-Content-Type-Options nosniff
